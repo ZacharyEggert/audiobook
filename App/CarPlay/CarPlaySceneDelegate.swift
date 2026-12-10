@@ -45,10 +45,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         guard let context = AppServices.container?.mainContext,
               let books = try? context.fetch(FetchDescriptor<BookRecord>(sortBy: [SortDescriptor(\.title)]))
         else { return }
-        let progress = Dictionary(
-            ((try? context.fetch(FetchDescriptor<ProgressRecord>())) ?? []).map { ($0.bookID, $0) },
-            uniquingKeysWith: { $0.updatedAt > $1.updatedAt ? $0 : $1 },
-        )
+        let progress = ((try? context.fetch(FetchDescriptor<ProgressRecord>())) ?? []).latestByBook
         let rows = HomeRows(books: books, progress: progress)
         let reading = [rows.hero].compactMap(\.self) + rows.inProgress + rows.nextInSeries
         continueTab.updateSections([CPListSection(items: reading.map(item))])

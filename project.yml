@@ -29,6 +29,11 @@ targets:
       path: App/Resources/EarReader.entitlements
       properties:
         com.apple.security.application-groups: [group.llc.ex-nihilo.audiobook]
+        # iCloud (6.6): the store mirrors through CloudKit, the library folder lives in iCloud Drive.
+        com.apple.developer.icloud-container-identifiers: [iCloud.llc.ex-nihilo.audiobook]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.llc.ex-nihilo.audiobook]
+        com.apple.developer.icloud-services: [CloudKit, CloudDocuments]
+        aps-environment: development
         # The CarPlay flag: uncomment once Apple grants the entitlement (6.1) and the profiles include it.
         # Simulator builds can enable it locally to try the scene in the CarPlay simulator.
         # com.apple.developer.carplay-audio: true
@@ -38,7 +43,13 @@ targets:
         CFBundleDisplayName: Ear Reader
         UILaunchScreen:
           UIColorName: background
-        UIBackgroundModes: [audio]
+        # remote-notification: CloudKit pushes store changes.
+        UIBackgroundModes: [audio, remote-notification]
+        NSUbiquitousContainers:
+          iCloud.llc.ex-nihilo.audiobook:
+            NSUbiquitousContainerIsDocumentScopePublic: false
+            NSUbiquitousContainerName: Ear Reader
+            NSUbiquitousContainerSupportedFolderLevels: Any
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
           UISceneConfigurations:

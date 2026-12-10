@@ -91,7 +91,7 @@ private func sampleBook(in context: ModelContext) -> BookRecord {
 
 /// The rules CloudKit mirroring enforces at container creation, checked here because tests can't enable CloudKit.
 @Test func `schema is CloudKit compatible`() {
-    for entity in Schema(versionedSchema: LibrarySchemaV2.self).entities {
+    for entity in Schema(versionedSchema: LibrarySchemaV3.self).entities {
         #expect(entity.uniquenessConstraints.isEmpty, "\(entity.name) has a unique constraint")
         for relationship in entity.relationships {
             #expect(relationship.isOptional, "\(entity.name).\(relationship.name) isn't optional")
@@ -127,4 +127,31 @@ private func sampleBook(in context: ModelContext) -> BookRecord {
     context.insert(ListeningSessionRecord(bookID: UUID(), start: .now, realSeconds: 5, contentSeconds: 5))
     try context.save()
     #expect(try context.fetchCount(FetchDescriptor<ListeningSessionRecord>()) == 1)
+}
+
+@Test func `a version 2 store migrates to version 3 keeping progress`() throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let bookID = UUID()
+    do {
+        let schema = Schema(versionedSchema: LibrarySchemaV2.self)
+        let legacy = try ModelContainer(
+            for: schema,
+            configurations: ModelConfiguration(
+                "Library",
+                schema: schema,
+                url: directory.appending(path: "Library.store"),
+                cloudKitDatabase: .none,
+            ),
+        )
+        let context = ModelContext(legacy)
+        context.insert(LibrarySchemaV1.ProgressRecord(bookID: bookID, position: 42))
+        try context.save()
+    }
+    let context = try ModelContext(LibraryStore.makeContainer(directory: directory))
+    let progress = try #require(try context.fetch(FetchDescriptor<ProgressRecord>()).first)
+    #expect(progress.bookID == bookID)
+    #expect(progress.position == 42)
+    #expect(progress.deviceID == nil)
 }
