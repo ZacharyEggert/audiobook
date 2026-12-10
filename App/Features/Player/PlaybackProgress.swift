@@ -96,17 +96,23 @@ enum PlaybackProgress {
 }
 
 extension PlayerController {
-    /// Loads a library book from its folder. Asks iCloud for any audio not on this device yet, and waits for the file
-    /// `position` is in; on timeout it loads anyway and the engine reports the failure.
-    func load(_ record: BookRecord, at position: TimeInterval) async {
-        let files = LibraryFiles()
+    /// Asks iCloud for any of the book's audio not on this device, then waits up to `timeout` for the file `position`
+    /// is in. True once that file is here.
+    static func fetchAudio(
+        _ record: BookRecord, at position: TimeInterval, timeout: Duration, files: LibraryFiles = LibraryFiles(),
+    ) async -> Bool {
         let book = record.book
         let paths = book.files.map(\.relativePath)
         files.startDownloading(bookID: record.id, audioPaths: paths)
-        if let index = book.timeline.locate(position)?.fileIndex {
-            _ = await files.waitUntilDownloaded(bookID: record.id, path: paths[index])
-        }
-        await load(book, folder: files.folder(for: record.id), at: position)
+        guard let index = book.timeline.locate(position)?.fileIndex else { return false }
+        return await files.waitUntilDownloaded(bookID: record.id, path: paths[index], timeout: timeout)
+    }
+
+    /// Loads a library book from its folder, after up to a minute's wait for its audio (`fetchAudio`). On timeout it
+    /// loads anyway and the engine reports the failure.
+    func load(_ record: BookRecord, at position: TimeInterval) async {
+        _ = await Self.fetchAudio(record, at: position, timeout: .seconds(60))
+        await load(record.book, folder: LibraryFiles().folder(for: record.id), at: position)
     }
 
     /// Plays a library book from where it was left, loading it first unless it's the current one.

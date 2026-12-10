@@ -88,4 +88,12 @@ struct LibraryLocationTests {
         let files = LibraryFiles(root: local)
         #expect(await !files.waitUntilDownloaded(bookID: UUID(), path: "a.mp3", timeout: .milliseconds(30), poll: .milliseconds(10)))
     }
+
+    @Test func `the remembered iCloud folder counts only while it exists`() throws {
+        defer { try? FileManager.default.removeItem(at: base) }
+        #expect(LibraryLocation.rememberedRoot(path: nil) == nil)
+        #expect(LibraryLocation.rememberedRoot(path: cloud.path) == nil) // signed out: the container is gone
+        try FileManager.default.createDirectory(at: cloud, withIntermediateDirectories: true)
+        #expect(LibraryLocation.rememberedRoot(path: cloud.path)?.path == cloud.path)
+    }
 }

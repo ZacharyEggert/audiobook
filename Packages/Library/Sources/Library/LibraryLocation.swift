@@ -10,32 +10,53 @@ public enum LibraryLocation {
         .applicationSupportDirectory.appending(path: "Library", directoryHint: .isDirectory)
     }
 
-    /// The library folder: local until `resolved` finds iCloud.
+    /// The library folder: iCloud's once found this launch, or as remembered from the last one, else local.
     public static var root: URL {
-        cloudRoot.withLock { $0 } ?? local
+        cloudRoot.withLock { $0 } ?? rememberedRoot(path: UserDefaults.standard.string(forKey: rememberedKey)) ?? local
     }
 
-    /// Looks for iCloud once, on first use, moving local books into it. Await it at launch before reading `root`.
-    /// The errors are books that couldn't move, e.g. iCloud is full; they stay on this device.
-    /// ponytail: resolved once per launch; signing in or out while running takes effect at the next launch
-    public static let resolved = Task { await resolve() }
+    /// Returns once `root` is right: at once when the last launch found iCloud and its folder is still here, else
+    /// after this launch's lookup. Await it before reading `root` at launch.
+    public static func ready() async {
+        guard rememberedRoot(path: UserDefaults.standard.string(forKey: rememberedKey)) == nil else { return }
+        _ = await found.value
+    }
+
+    /// Looks for iCloud once, on first use; nil when signed out. Can take seconds, hence `ready()`.
+    /// ponytail: looked up once per launch; signing in or out while running takes effect at the next launch
+    public static let found = Task { await find() }
+
+    /// Moves local books into iCloud once it's found. The errors are books that couldn't move, e.g. iCloud is full;
+    /// they stay on this device, where `LibraryFiles` still finds them. Nothing waits on it but the launch alert.
+    public static let migrated = Task { () -> [any Error] in
+        guard let cloud = await found.value else { return [] }
+        return await move(to: cloud)
+    }
 
     private static let cloudRoot = Mutex<URL?>(nil)
+    private static let rememberedKey = "libraryICloudRoot"
 
-    @concurrent private static func resolve() async -> [any Error] {
+    /// The folder found at an earlier launch, while it exists: signing out removes the container.
+    static func rememberedRoot(path: String?) -> URL? {
+        guard let path, FileManager.default.fileExists(atPath: path) else { return nil }
+        return URL(filePath: path, directoryHint: .isDirectory)
+    }
+
+    @concurrent private static func find() async -> URL? {
         // Can block, so never on the main thread.
-        guard let container = FileManager.default.url(forUbiquityContainerIdentifier: containerID) else { return [] }
+        guard let container = FileManager.default.url(forUbiquityContainerIdentifier: containerID) else {
+            UserDefaults.standard.removeObject(forKey: rememberedKey)
+            return nil
+        }
         let cloud = container.appending(path: "Library", directoryHint: .isDirectory)
-        do {
-            try FileManager.default.createDirectory(at: cloud, withIntermediateDirectories: true)
-        } catch {
-            return [error]
-        }
-        let failures = moveBooks(from: local, to: cloud) {
-            try FileManager.default.setUbiquitous(true, itemAt: $0, destinationURL: $1)
-        }
+        guard (try? FileManager.default.createDirectory(at: cloud, withIntermediateDirectories: true)) != nil else { return nil }
         cloudRoot.withLock { $0 = cloud }
-        return failures
+        UserDefaults.standard.set(cloud.path, forKey: rememberedKey)
+        return cloud
+    }
+
+    @concurrent private static func move(to cloud: URL) async -> [any Error] {
+        moveBooks(from: local, to: cloud) { try FileManager.default.setUbiquitous(true, itemAt: $0, destinationURL: $1) }
     }
 
     /// Moves each book folder in `local` to `cloud`, skipping ones already there. A folder that fails stays where it

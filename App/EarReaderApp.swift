@@ -73,7 +73,7 @@ struct EarReaderApp: App {
                 .environment(player)
                 .onOpenURL { imports.open($0) }
                 .task {
-                    let stuck = await LibraryLocation.resolved.value.count
+                    let stuck = await LibraryLocation.migrated.value.count
                     if stuck > 0 {
                         libraryError = "iCloud couldn't take \(stuck) of your books, so they stay on this device. "
                             + "Free up iCloud storage, then reopen Ear Reader to try again."
@@ -109,7 +109,7 @@ struct EarReaderApp: App {
 
     /// Loads the last book paused where it was left, so the mini player shows it.
     private static func restoreLastBook(_ player: PlayerController, container: ModelContainer) async {
-        _ = await LibraryLocation.resolved.value
+        await LibraryLocation.ready()
         guard player.book == nil,
               let (record, position) = PlaybackProgress.lastBook(in: container.mainContext, files: LibraryFiles())
         else { return }

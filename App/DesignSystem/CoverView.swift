@@ -43,7 +43,7 @@ enum CoverCache {
 
     static func image(bookID: UUID, coverRef: String?, size: CoverStore.Size) async -> UIImage? {
         guard let coverRef else { return nil }
-        _ = await LibraryLocation.resolved.value
+        await LibraryLocation.ready()
         let key = "\(bookID)-\(size)-\(coverRef)" as NSString
         if let cached = memory.object(forKey: key) {
             return cached

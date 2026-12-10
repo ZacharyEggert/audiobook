@@ -49,7 +49,7 @@ import SwiftData
         let previous = queue
         queue = Task {
             await previous?.value
-            _ = await LibraryLocation.resolved.value
+            await LibraryLocation.ready()
             let importer = importer ?? LibraryImporter(modelContainer: container)
             self.importer = importer
             let urls = items()

@@ -80,6 +80,11 @@ struct PlayBookIntent: AudioPlaybackIntent {
         let context = container.mainContext
         guard let record = try context.fetch(FetchDescriptor<BookRecord>(predicate: #Predicate { $0.id == id })).first
         else { throw IntentError.bookMissing }
+        // Intents get seconds, not a minute: when the audio isn't here yet, say so and let the download carry on.
+        let position = PlaybackProgress.position(of: id, in: context)
+        if player.book?.id != id, await !PlayerController.fetchAudio(record, at: position, timeout: .seconds(5)) {
+            throw IntentError.downloading(record.displayTitle)
+        }
         await player.play(record, in: context)
         return .result()
     }
@@ -127,9 +132,13 @@ struct SetSleepTimerIntent: AudioPlaybackIntent {
 
 enum IntentError: Error, CustomLocalizedStringResourceConvertible {
     case bookMissing
+    case downloading(String)
 
     var localizedStringResource: LocalizedStringResource {
-        "That book is no longer in your library."
+        switch self {
+        case .bookMissing: "That book is no longer in your library."
+        case let .downloading(title): "Downloading \(title). Try again in a moment."
+        }
     }
 }
 
