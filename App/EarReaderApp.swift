@@ -16,6 +16,9 @@ struct EarReaderApp: App {
     @State private var libraryError: String?
 
     init() {
+        #if DEBUG
+            CloudKitSchema.initializeIfRequested() // before SwiftData opens its own CloudKit mirror
+        #endif
         do {
             container = try LibraryStore.makeContainer()
         } catch {

@@ -126,3 +126,7 @@ schemes:
         EarReader: all
     test:
       targets: [EarReaderTests]
+    run:
+      # Tick in Edit Scheme > Arguments to create every CloudKit record type in Development (App/Debug/CloudKitSchema.swift).
+      commandLineArguments:
+        "-initCloudKitSchema": false
