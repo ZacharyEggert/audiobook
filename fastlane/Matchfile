@@ -2,4 +2,4 @@
 git_url(ENV.fetch("MATCH_GIT_URL"))
 storage_mode("git")
 type("appstore")
-app_identifier(["llc.ex-nihilo.audiobook"])
+app_identifier(["llc.ex-nihilo.audiobook", "llc.ex-nihilo.audiobook.widgets"])

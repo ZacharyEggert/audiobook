@@ -26,7 +26,6 @@ struct EarReaderApp: App {
         player.savedRate = { PlayerSettings.speed(for: $0) }
         player.onRateChange = { PlayerSettings.setSpeed($1, for: $0) }
         let context = container.mainContext
-        player.onPositionSave = { PlaybackProgress.save(bookID: $0, position: $1, in: context) }
         player.onBookFinished = { id in
             PlaybackProgress.save(bookID: id, position: player.duration, finished: true, in: context)
             guard UserDefaults.standard.bool(forKey: PlayerSettings.autoPlayNextKey),
@@ -46,9 +45,25 @@ struct EarReaderApp: App {
         AppDependencyManager.shared.add(dependency: player)
         AppDependencyManager.shared.add(dependency: store)
         _player = State(initialValue: player)
-        _nowPlaying = State(initialValue: NowPlaying(player: player) { book in
+        let nowPlaying = NowPlaying(player: player) { book in
             await CoverCache.image(bookID: book.id, coverRef: book.coverRef, size: .player)?.cgImage
-        })
+        }
+        _nowPlaying = State(initialValue: nowPlaying)
+        let widgets = WidgetPublisher(player: player) { book in
+            guard let coverRef = book.coverRef,
+                  let url = await CoverCache.store.thumbnail(bookID: book.id, coverRef: coverRef, size: .grid)
+            else { return nil }
+            return try? Data(contentsOf: url)
+        }
+        let updateNowPlaying = player.onTimingChange
+        player.onTimingChange = {
+            updateNowPlaying?()
+            Task { await widgets.update() }
+        }
+        player.onPositionSave = {
+            PlaybackProgress.save(bookID: $0, position: $1, in: context)
+            Task { await widgets.update() }
+        }
         _audioSession = State(initialValue: AudioSession(player: player))
     }
 

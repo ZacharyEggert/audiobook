@@ -4,6 +4,8 @@ default_platform(:ios)
 
 APP_ID = "llc.ex-nihilo.audiobook"
 SCHEME = "EarReader"
+# Each signed target and its bundle ID; every ID needs a profile in the Matchfile.
+TARGETS = { SCHEME => APP_ID, "EarReaderWidgets" => "#{APP_ID}.widgets" }.freeze
 DESTINATIONS = %w[testflight app-store-review].freeze
 
 platform :ios do
@@ -30,14 +32,16 @@ platform :ios do
 
     # The project is generated, so regenerate it and switch the app target to the match profile.
     sh("cd .. && xcodegen generate")
-    update_code_signing_settings(
-      path: "#{SCHEME}.xcodeproj",
-      targets: [SCHEME],
-      use_automatic_signing: false,
-      team_id: ENV.fetch("sigh_#{APP_ID}_appstore_team-id"),
-      profile_name: ENV.fetch("sigh_#{APP_ID}_appstore_profile-name"),
-      code_sign_identity: "Apple Distribution"
-    )
+    TARGETS.each do |target, id|
+      update_code_signing_settings(
+        path: "#{SCHEME}.xcodeproj",
+        targets: [target],
+        use_automatic_signing: false,
+        team_id: ENV.fetch("sigh_#{id}_appstore_team-id"),
+        profile_name: ENV.fetch("sigh_#{id}_appstore_profile-name"),
+        code_sign_identity: "Apple Distribution"
+      )
+    end
 
     # Build numbers only ever go up, across all versions.
     build_number = latest_testflight_build_number(initial_build_number: 0) + 1

@@ -24,6 +24,7 @@ targets:
       - package: AudiobookCore
       - package: Playback
       - package: Library
+      - target: EarReaderWidgets
     entitlements:
       path: App/Resources/EarReader.entitlements
       properties:
@@ -58,6 +59,31 @@ targets:
         SWIFT_APPROACHABLE_CONCURRENCY: YES
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  EarReaderWidgets:
+    type: app-extension
+    platform: iOS
+    # The snapshot and play/pause intent are shared with the app.
+    sources: [Widgets, App/Shared]
+    dependencies:
+      - package: Playback
+    entitlements:
+      path: Widgets/EarReaderWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.llc.ex-nihilo.audiobook]
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Ear Reader
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: llc.ex-nihilo.audiobook.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
   EarReaderTests:
     type: bundle.unit-test
     platform: iOS
