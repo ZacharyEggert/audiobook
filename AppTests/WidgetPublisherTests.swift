@@ -26,6 +26,7 @@ import Testing
         #expect(snapshot.title == "Dune")
         #expect(snapshot.author == "Frank Herbert")
         #expect(snapshot.progress == 0.25)
+        #expect(snapshot.rate == 1)
         #expect(snapshot.remaining == 75)
         #expect(snapshot.isPlaying)
         try snapshot.save(to: folder)
@@ -50,5 +51,46 @@ import Testing
         player.play()
         await publisher.update()
         #expect(reloads == 2)
+    }
+
+    @Test func `while playing the timeline moves on at the playback rate`() {
+        let start = Date(timeIntervalSince1970: 1000)
+        let snapshot = WidgetSnapshot(
+            bookID: UUID(), title: "Dune", author: "", position: 100, duration: 400, rate: 2, isPlaying: true, savedAt: start,
+        )
+        let timeline = snapshot.timeline(from: start.addingTimeInterval(30), step: 60)
+        #expect(timeline.first?.date == start.addingTimeInterval(30))
+        #expect(timeline.first?.snapshot.position == 160)
+        #expect(timeline[1].snapshot.position == 280)
+        #expect(timeline.last?.snapshot.position == 400) // stops at the end of the book
+        #expect(timeline.count == 3)
+        #expect(timeline.last?.snapshot.remaining == 0)
+    }
+
+    @Test func `paused, the timeline holds still`() {
+        let snapshot = WidgetSnapshot(
+            bookID: UUID(), title: "Dune", author: "", position: 100, duration: 400, rate: 1, isPlaying: false, savedAt: .now,
+        )
+        let timeline = snapshot.timeline(from: .now.addingTimeInterval(600))
+        #expect(timeline.count == 1)
+        #expect(timeline.first?.snapshot.position == 100)
+    }
+
+    @Test func `reloads when a seek or speed change breaks the extrapolation`() async {
+        let player = PlayerController(engine: engine)
+        var reloads = 0
+        let publisher = WidgetPublisher(player: player, folder: folder, cover: { _ in nil }, reload: { reloads += 1 })
+        await player.load(book, folder: folder, at: 0)
+        player.play()
+        await publisher.update()
+        engine.advance(by: 5) // playing along: still where the widget expects
+        await publisher.update()
+        #expect(reloads == 1)
+        await player.seek(to: 80)
+        await publisher.update()
+        #expect(reloads == 2)
+        player.rate = 1.5
+        await publisher.update()
+        #expect(reloads == 3)
     }
 }

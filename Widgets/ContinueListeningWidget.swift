@@ -3,12 +3,14 @@ import SwiftUI
 import WidgetKit
 
 struct ContinueListeningEntry: TimelineEntry {
-    let date = Date.now
+    var date = Date.now
     let snapshot: WidgetSnapshot?
     var cover: UIImage?
 
     static let placeholder = ContinueListeningEntry(snapshot: WidgetSnapshot(
-        bookID: UUID(), title: "The Book You're Reading", author: "Author", progress: 0.4, remaining: 3 * 3600, isPlaying: false,
+        bookID: UUID(), title: "The Book You're Reading", author: "Author", position: 4 * 3600, duration: 10 * 3600, rate: 1,
+        isPlaying: false,
+        savedAt: .now,
     ))
 }
 
@@ -22,8 +24,16 @@ struct ContinueListeningProvider: TimelineProvider {
         completion(context.isPreview ? .placeholder : current())
     }
 
+    /// While playing, an entry a minute moves the progress on until the app's next reload.
     func getTimeline(in _: Context, completion: @escaping (Timeline<ContinueListeningEntry>) -> Void) {
-        completion(Timeline(entries: [current()], policy: .never))
+        let current = current()
+        guard let snapshot = current.snapshot else {
+            return completion(Timeline(entries: [current], policy: .never))
+        }
+        let entries = snapshot.timeline(from: .now).map {
+            ContinueListeningEntry(date: $0.date, snapshot: $0.snapshot, cover: current.cover)
+        }
+        completion(Timeline(entries: entries, policy: snapshot.isPlaying ? .atEnd : .never))
     }
 
     private func current() -> ContinueListeningEntry {
