@@ -70,6 +70,34 @@ import Testing
         #expect(try context.fetch(FetchDescriptor<ProgressRecord>()).first?.position == 20)
     }
 
+    @Test func `each device writes its own record and the newest wins`() throws {
+        let book = try book("A")
+        PlaybackProgress.save(bookID: book.id, position: 10, device: "phone", in: context)
+        PlaybackProgress.save(bookID: book.id, position: 30, device: "pad", in: context)
+        #expect(try context.fetchCount(FetchDescriptor<ProgressRecord>()) == 2)
+        #expect(PlaybackProgress.position(of: book.id, in: context) == 30)
+        PlaybackProgress.save(bookID: book.id, position: 20, device: "phone", in: context)
+        #expect(try context.fetchCount(FetchDescriptor<ProgressRecord>()) == 2)
+        #expect(PlaybackProgress.position(of: book.id, in: context) == 20)
+    }
+
+    @Test func `an older record arriving from sync doesn't win`() throws {
+        let book = try book("A")
+        context.insert(ProgressRecord(bookID: book.id, position: 500, updatedAt: .init(timeIntervalSince1970: 200), deviceID: "pad"))
+        context.insert(ProgressRecord(bookID: book.id, position: 900, updatedAt: .init(timeIntervalSince1970: 100), deviceID: "phone"))
+        #expect(PlaybackProgress.position(of: book.id, in: context) == 500)
+        #expect(PlaybackProgress.lastBook(in: context, files: files)?.position == 500)
+    }
+
+    @Test func `a new device record starts from the newest state`() throws {
+        let book = try book("A")
+        PlaybackProgress.save(bookID: book.id, position: 60, finished: true, device: "pad", in: context)
+        PlaybackProgress.setFinished(false, bookID: book.id, duration: 60, device: "phone", in: context)
+        #expect(PlaybackProgress.position(of: book.id, in: context) == 0) // restarted, not left at the end
+        let phone = try #require(context.fetch(FetchDescriptor<ProgressRecord>()).first { $0.deviceID == "phone" })
+        #expect(!phone.isFinished)
+    }
+
     @Test func `reset returns to not started`() throws {
         let book = try book("A")
         PlaybackProgress.save(bookID: book.id, position: 60, finished: true, in: context)

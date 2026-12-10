@@ -1,3 +1,4 @@
+import AppIntents
 import Library
 import Playback
 import SwiftData
@@ -12,8 +13,12 @@ struct EarReaderApp: App {
     @State private var nowPlaying: NowPlaying
     @State private var audioSession: AudioSession
     @State private var shake = ShakeDetector()
+    @State private var libraryError: String?
 
     init() {
+        #if DEBUG
+            CloudKitSchema.initializeIfRequested() // before SwiftData opens its own CloudKit mirror
+        #endif
         do {
             container = try LibraryStore.makeContainer()
         } catch {
@@ -25,7 +30,6 @@ struct EarReaderApp: App {
         player.savedRate = { PlayerSettings.speed(for: $0) }
         player.onRateChange = { PlayerSettings.setSpeed($1, for: $0) }
         let context = container.mainContext
-        player.onPositionSave = { PlaybackProgress.save(bookID: $0, position: $1, in: context) }
         player.onBookFinished = { id in
             PlaybackProgress.save(bookID: id, position: player.duration, finished: true, in: context)
             guard UserDefaults.standard.bool(forKey: PlayerSettings.autoPlayNextKey),
@@ -34,20 +38,33 @@ struct EarReaderApp: App {
                   let next = books.nextInSeries(after: finished)
             else { return }
             Task {
-                await player.load(
-                    next.book,
-                    folder: LibraryFiles().folder(for: next.id),
-                    at: PlaybackProgress.position(of: next.id, in: context),
-                )
+                await player.load(next, at: PlaybackProgress.position(of: next.id, in: context))
                 player.play()
             }
         }
         player.onListeningSample = { ListeningLog.record($0, in: context) }
         player.onAddBookmark = { Bookmarks.add(bookID: $0, position: $1, in: context) }
+        let store = container
+        player.restoreLastBook = { await EarReaderApp.restoreLastBook(player, container: store) }
+        AppDependencyManager.shared.add(dependency: player)
+        AppDependencyManager.shared.add(dependency: store)
+        AppServices.player = player
+        AppServices.container = store
         _player = State(initialValue: player)
-        _nowPlaying = State(initialValue: NowPlaying(player: player) { book in
+        let nowPlaying = NowPlaying(player: player) { book in
             await CoverCache.image(bookID: book.id, coverRef: book.coverRef, size: .player)?.cgImage
-        })
+        }
+        _nowPlaying = State(initialValue: nowPlaying)
+        let widgets = WidgetPublisher(player: player, cover: WidgetPublisher.coverJPEG)
+        let updateNowPlaying = player.onTimingChange
+        player.onTimingChange = {
+            updateNowPlaying?()
+            Task { await widgets.update() }
+        }
+        player.onPositionSave = {
+            PlaybackProgress.save(bookID: $0, position: $1, in: context)
+            Task { await widgets.update() }
+        }
         _audioSession = State(initialValue: AudioSession(player: player))
     }
 
@@ -58,7 +75,19 @@ struct EarReaderApp: App {
                 .environment(imports)
                 .environment(player)
                 .onOpenURL { imports.open($0) }
-                .task { await restoreLastBook() }
+                .task {
+                    let stuck = await LibraryLocation.migrated.value.count
+                    if stuck > 0 {
+                        libraryError = "iCloud couldn't take \(stuck) of your books, so they stay on this device. "
+                            + "Free up iCloud storage, then reopen Ear Reader to try again."
+                    }
+                    await Self.restoreLastBook(player, container: container)
+                }
+                .alert("Not in iCloud", isPresented: Binding { libraryError != nil } set: { _ in libraryError = nil }) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(libraryError ?? "")
+                }
                 .onChange(of: player.sleepTimer.isActive, initial: true) {
                     shake.onShake = { player.extendSleepTimer() }
                     if player.sleepTimer.isActive {
@@ -82,10 +111,11 @@ struct EarReaderApp: App {
     }
 
     /// Loads the last book paused where it was left, so the mini player shows it.
-    private func restoreLastBook() async {
+    private static func restoreLastBook(_ player: PlayerController, container: ModelContainer) async {
+        await LibraryLocation.ready()
         guard player.book == nil,
               let (record, position) = PlaybackProgress.lastBook(in: container.mainContext, files: LibraryFiles())
         else { return }
-        await player.load(record.book, folder: LibraryFiles().folder(for: record.id), at: position)
+        await player.load(record, at: position)
     }
 }

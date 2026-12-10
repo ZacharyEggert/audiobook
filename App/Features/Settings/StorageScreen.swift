@@ -84,13 +84,17 @@ struct StorageScreen: View {
     @Environment(\.modelContext) private var context
     @Query private var books: [BookRecord]
     @State private var usage: [UUID: Int64] = [:]
-    @State private var downloaded: Set<UUID> = []
+    @State private var states: [UUID: LibraryFiles.DownloadState] = [:]
+    @State private var uploadErrors: [UUID: String] = [:]
     @State private var freeSpace: Int64?
     @State private var refresh = 0
     @State private var pendingDelete: BookRecord?
     @State private var error: String?
 
-    private let files = LibraryFiles()
+    /// Made per use: the library's root changes once iCloud is found.
+    private var files: LibraryFiles {
+        LibraryFiles()
+    }
 
     var body: some View {
         let sorted = books.sorted { (usage[$0.id] ?? 0) > (usage[$1.id] ?? 0) }
@@ -135,14 +139,20 @@ struct StorageScreen: View {
     }
 
     private func row(_ book: BookRecord) -> some View {
-        let isDownloaded = downloaded.contains(book.id)
+        let state = states[book.id] ?? .downloaded
+        let isDownloaded = state == .downloaded
         return HStack(spacing: 12) {
             CoverView(bookID: book.id, coverRef: book.coverRef, title: book.displayTitle, size: .list, cornerRadius: 4)
                 .frame(width: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(book.displayTitle).font(.subheadline).foregroundStyle(Theme.textPrimary).lineLimit(2)
-                if !isDownloaded {
-                    Text("Not downloaded").font(.caption).foregroundStyle(Theme.textSecondary)
+                switch state {
+                case .downloaded: EmptyView()
+                case .downloading: Text("Downloading…").font(.caption).foregroundStyle(Theme.textSecondary)
+                case .notDownloaded: Text("Not downloaded").font(.caption).foregroundStyle(Theme.textSecondary)
+                }
+                if let uploadError = uploadErrors[book.id] {
+                    Text("Only on this device: \(uploadError)").font(.caption).foregroundStyle(Theme.textSecondary)
                 }
             }
             Spacer()
@@ -156,11 +166,16 @@ struct StorageScreen: View {
             if isDownloaded {
                 Button("Remove Download", systemImage: "icloud.and.arrow.down") { removeDownload(book) }
                     .tint(Theme.primary)
+            } else if state == .notDownloaded {
+                Button("Download", systemImage: "icloud.and.arrow.down") { download(book) }
+                    .tint(Theme.primary)
             }
         }
         .contextMenu {
             if isDownloaded {
                 Button("Remove Download", systemImage: "icloud.and.arrow.down") { removeDownload(book) }
+            } else if state == .notDownloaded {
+                Button("Download", systemImage: "icloud.and.arrow.down") { download(book) }
             }
             Button("Delete Book", systemImage: "trash", role: .destructive) { pendingDelete = book }
         }
@@ -168,8 +183,20 @@ struct StorageScreen: View {
 
     private func measure() async {
         usage = await files.usage(of: books.map(\.id))
-        downloaded = Set(books.filter { files.isDownloaded(bookID: $0.id, audioPaths: $0.orderedFiles.map(\.relativePath)) }.map(\.id))
+        let files = files
+        let paths = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0.orderedFiles.map(\.relativePath)) })
+        states = [:]
+        uploadErrors = [:]
+        for (id, audioPaths) in paths {
+            states[id] = files.downloadState(bookID: id, audioPaths: audioPaths)
+            uploadErrors[id] = files.uploadError(bookID: id, audioPaths: audioPaths)?.localizedDescription
+        }
         freeSpace = try? LibraryImporter.volumeCapacity(.documentsDirectory)
+    }
+
+    private func download(_ book: BookRecord) {
+        files.startDownloading(bookID: book.id, audioPaths: book.orderedFiles.map(\.relativePath))
+        refresh += 1
     }
 
     private func removeDownload(_ book: BookRecord) {

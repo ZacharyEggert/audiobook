@@ -11,11 +11,13 @@ import SwiftData
     var results: ImportSummary?
     var lastError: String?
 
-    private let importer: LibraryImporter
+    private let container: ModelContainer
+    /// Made on first import, once the library's location is known.
+    private var importer: LibraryImporter?
     private var queue: Task<Void, Never>?
 
     init(container: ModelContainer) {
-        importer = LibraryImporter(modelContainer: container)
+        self.container = container
     }
 
     /// From the file picker.
@@ -47,6 +49,9 @@ import SwiftData
         let previous = queue
         queue = Task {
             await previous?.value
+            await LibraryLocation.ready()
+            let importer = importer ?? LibraryImporter(modelContainer: container)
+            self.importer = importer
             let urls = items()
             guard !urls.isEmpty else { return }
             isImporting = true

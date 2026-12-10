@@ -24,17 +24,39 @@ targets:
       - package: AudiobookCore
       - package: Playback
       - package: Library
+      - target: EarReaderWidgets
     entitlements:
       path: App/Resources/EarReader.entitlements
       properties:
         com.apple.security.application-groups: [group.llc.ex-nihilo.audiobook]
+        # iCloud (6.6): the store mirrors through CloudKit, the library folder lives in iCloud Drive.
+        com.apple.developer.icloud-container-identifiers: [iCloud.llc.ex-nihilo.audiobook]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.llc.ex-nihilo.audiobook]
+        com.apple.developer.icloud-services: [CloudKit, CloudDocuments]
+        # Set per configuration below: the App Store profile only allows production.
+        aps-environment: $(APS_ENVIRONMENT)
+        # The CarPlay flag: uncomment once Apple grants the entitlement (6.1) and the profiles include it.
+        # Simulator builds can enable it locally to try the scene in the CarPlay simulator.
+        # com.apple.developer.carplay-audio: true
     info:
       path: App/Resources/Info.plist
       properties:
         CFBundleDisplayName: Ear Reader
         UILaunchScreen:
           UIColorName: background
-        UIBackgroundModes: [audio]
+        # remote-notification: CloudKit pushes store changes.
+        UIBackgroundModes: [audio, remote-notification]
+        NSUbiquitousContainers:
+          iCloud.llc.ex-nihilo.audiobook:
+            NSUbiquitousContainerIsDocumentScopePublic: false
+            NSUbiquitousContainerName: Ear Reader
+            NSUbiquitousContainerSupportedFolderLevels: Any
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -52,12 +74,41 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: llc.ex-nihilo.audiobook
+        APS_ENVIRONMENT: development
         PRODUCT_NAME: EarReader
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         SWIFT_APPROACHABLE_CONCURRENCY: YES
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Release:
+          APS_ENVIRONMENT: production
+  EarReaderWidgets:
+    type: app-extension
+    platform: iOS
+    # The snapshot and play/pause intent are shared with the app.
+    sources: [Widgets, App/Shared]
+    dependencies:
+      - package: Playback
+    entitlements:
+      path: Widgets/EarReaderWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.llc.ex-nihilo.audiobook]
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Ear Reader
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: llc.ex-nihilo.audiobook.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
   EarReaderTests:
     type: bundle.unit-test
     platform: iOS
@@ -75,3 +126,7 @@ schemes:
         EarReader: all
     test:
       targets: [EarReaderTests]
+    run:
+      # Tick in Edit Scheme > Arguments to create every CloudKit record type in Development (App/Debug/CloudKitSchema.swift).
+      commandLineArguments:
+        "-initCloudKitSchema": false

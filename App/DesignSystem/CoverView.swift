@@ -34,11 +34,16 @@ struct CoverView: View {
 
 /// Decoded covers in memory, over `CoverStore`'s disk cache.
 enum CoverCache {
-    static let store = CoverStore()
+    /// Made per use: the library's root changes once iCloud is found.
+    static var store: CoverStore {
+        CoverStore()
+    }
+
     private static let memory = NSCache<NSString, UIImage>()
 
     static func image(bookID: UUID, coverRef: String?, size: CoverStore.Size) async -> UIImage? {
         guard let coverRef else { return nil }
+        await LibraryLocation.ready()
         let key = "\(bookID)-\(size)-\(coverRef)" as NSString
         if let cached = memory.object(forKey: key) {
             return cached

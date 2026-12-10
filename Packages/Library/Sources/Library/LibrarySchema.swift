@@ -203,32 +203,69 @@ public enum LibrarySchemaV2: VersionedSchema {
     }
 }
 
+/// Version 3 gives each device its own `ProgressRecord`, tagged with `deviceID`. Devices then never overwrite each
+/// other's record through CloudKit, whose last writer wins by upload time; readers take the newest `updatedAt` instead.
+public enum LibrarySchemaV3: VersionedSchema {
+    public static var versionIdentifier: Schema.Version {
+        Schema.Version(3, 0, 0)
+    }
+
+    public static var models: [any PersistentModel.Type] {
+        LibrarySchemaV2.models.filter { $0 != LibrarySchemaV1.ProgressRecord.self } + [ProgressRecord.self]
+    }
+
+    /// Where the listener is in one book, as one device last saw it. The newest `updatedAt` across devices wins.
+    @Model public final class ProgressRecord {
+        public var bookID = UUID()
+        /// Global book seconds.
+        public var position: TimeInterval = 0
+        public var isFinished = false
+        public var updatedAt = Date.distantPast
+        /// The device that writes this record; nil for records from before version 3.
+        public var deviceID: String?
+
+        public init(
+            bookID: UUID, position: TimeInterval = 0, isFinished: Bool = false, updatedAt: Date = .now, deviceID: String? = nil,
+        ) {
+            self.bookID = bookID
+            self.position = position
+            self.isFinished = isFinished
+            self.updatedAt = updatedAt
+            self.deviceID = deviceID
+        }
+    }
+}
+
 public typealias BookRecord = LibrarySchemaV1.BookRecord
 public typealias FileRecord = LibrarySchemaV1.FileRecord
 public typealias ChapterRecord = LibrarySchemaV1.ChapterRecord
 public typealias MetadataOverride = LibrarySchemaV1.MetadataOverride
-public typealias ProgressRecord = LibrarySchemaV1.ProgressRecord
+public typealias ProgressRecord = LibrarySchemaV3.ProgressRecord
 public typealias BookmarkRecord = LibrarySchemaV1.BookmarkRecord
 public typealias CollectionRecord = LibrarySchemaV1.CollectionRecord
 public typealias ListeningSessionRecord = LibrarySchemaV2.ListeningSessionRecord
 
 public enum LibraryMigrationPlan: SchemaMigrationPlan {
     public static var schemas: [any VersionedSchema.Type] {
-        [LibrarySchemaV1.self, LibrarySchemaV2.self]
+        [LibrarySchemaV1.self, LibrarySchemaV2.self, LibrarySchemaV3.self]
     }
 
     public static var stages: [MigrationStage] {
-        [.lightweight(fromVersion: LibrarySchemaV1.self, toVersion: LibrarySchemaV2.self)]
+        [
+            .lightweight(fromVersion: LibrarySchemaV1.self, toVersion: LibrarySchemaV2.self),
+            .lightweight(fromVersion: LibrarySchemaV2.self, toVersion: LibrarySchemaV3.self),
+        ]
     }
 }
 
 public enum LibraryStore {
     /// - Parameter directory: Where `Library.store` goes; nil keeps it in memory (tests, previews).
-    /// ponytail: `cloudKitDatabase: .none` until M6 adds the iCloud entitlements and switches it to `.private`.
+    /// On disk the store mirrors to the CloudKit private database of the app's iCloud container. `.automatic` reads the
+    /// container from the entitlements, so unsigned builds (CI, `swift test`) stay local instead of failing.
     public static func makeContainer(directory: URL? = .applicationSupportDirectory) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: LibrarySchemaV2.self)
+        let schema = Schema(versionedSchema: LibrarySchemaV3.self)
         let configuration = if let directory {
-            ModelConfiguration("Library", schema: schema, url: directory.appending(path: "Library.store"), cloudKitDatabase: .none)
+            ModelConfiguration("Library", schema: schema, url: directory.appending(path: "Library.store"), cloudKitDatabase: .automatic)
         } else {
             ModelConfiguration("Library", schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         }

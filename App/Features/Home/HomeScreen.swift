@@ -124,7 +124,7 @@ private struct ContinueListeningCard: View {
     private func play() {
         guard !isCurrent else { return player.toggle() }
         Task {
-            await player.load(book.book, folder: LibraryFiles().folder(for: book.id), at: progress.position)
+            await player.load(book, at: progress.position)
             player.play()
         }
     }

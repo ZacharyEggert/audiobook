@@ -92,7 +92,7 @@ struct BookDetailScreen: View {
             PlaybackProgress.reset(bookID: book.id, in: context) // listening again
         }
         Task {
-            await player.load(book.book, folder: LibraryFiles().folder(for: book.id), at: position)
+            await player.load(book, at: position)
             player.play()
         }
     }
