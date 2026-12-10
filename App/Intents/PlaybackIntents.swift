@@ -78,12 +78,9 @@ struct PlayBookIntent: AudioPlaybackIntent {
     @MainActor func perform() async throws -> some IntentResult {
         let id = book.id
         let context = container.mainContext
-        if player.book?.id != id {
-            guard let record = try context.fetch(FetchDescriptor<BookRecord>(predicate: #Predicate { $0.id == id })).first
-            else { throw IntentError.bookMissing }
-            await player.load(record, at: PlaybackProgress.position(of: id, in: context))
-        }
-        player.play()
+        guard let record = try context.fetch(FetchDescriptor<BookRecord>(predicate: #Predicate { $0.id == id })).first
+        else { throw IntentError.bookMissing }
+        await player.play(record, in: context)
         return .result()
     }
 }

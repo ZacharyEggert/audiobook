@@ -55,13 +55,25 @@ public struct LibraryFiles: Sendable {
         return isDownloading ? .downloading : .downloaded
     }
 
-    /// Asks iCloud for every file not yet on this device; a no-op for local files. Playback can start before it ends:
-    /// reading a file that isn't down yet waits for its data.
+    /// Asks iCloud for every file not yet on this device; a no-op for local files. Wait for the file playback starts in
+    /// with `waitUntilDownloaded`.
     /// ponytail: fetches the whole book rather than prefetching the next file; per-file once books outgrow storage
     public func startDownloading(bookID: UUID, audioPaths: [String]) {
         for url in urls(bookID: bookID, audioPaths: audioPaths) where FileManager.default.isUbiquitousItem(at: url) {
             try? FileManager.default.startDownloadingUbiquitousItem(at: url)
         }
+    }
+
+    /// Waits until the file is on this device; false on timeout or cancellation. Returns at once for local files.
+    /// ponytail: polls; an `NSMetadataQuery` on the file if this ever shows up in battery use
+    public func waitUntilDownloaded(
+        bookID: UUID, path: String, timeout: Duration = .seconds(60), poll: Duration = .milliseconds(250),
+    ) async -> Bool {
+        let deadline = ContinuousClock.now + timeout
+        while downloadState(bookID: bookID, audioPaths: [path]) != .downloaded {
+            guard ContinuousClock.now < deadline, await (try? Task.sleep(for: poll)) != nil else { return false }
+        }
+        return true
     }
 
     /// Why iCloud couldn't take the book's files, e.g. storage full. Until then they stay only on this device.

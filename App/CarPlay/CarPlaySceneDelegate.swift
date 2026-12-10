@@ -69,10 +69,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     private func play(_ book: BookRecord) async {
         guard let player = AppServices.player, let context = AppServices.container?.mainContext else { return }
-        if player.book?.id != book.id {
-            await player.load(book, at: PlaybackProgress.position(of: book.id, in: context))
-        }
-        player.play()
+        await player.play(book, in: context)
         _ = try? await interface?.pushTemplate(CPNowPlayingTemplate.shared, animated: true)
     }
 

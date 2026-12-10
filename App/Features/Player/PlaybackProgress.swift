@@ -96,10 +96,24 @@ enum PlaybackProgress {
 }
 
 extension PlayerController {
-    /// Loads a library book from its folder, asking iCloud for any audio not on this device yet.
+    /// Loads a library book from its folder. Asks iCloud for any audio not on this device yet, and waits for the file
+    /// `position` is in; on timeout it loads anyway and the engine reports the failure.
     func load(_ record: BookRecord, at position: TimeInterval) async {
         let files = LibraryFiles()
-        files.startDownloading(bookID: record.id, audioPaths: record.orderedFiles.map(\.relativePath))
-        await load(record.book, folder: files.folder(for: record.id), at: position)
+        let book = record.book
+        let paths = book.files.map(\.relativePath)
+        files.startDownloading(bookID: record.id, audioPaths: paths)
+        if let index = book.timeline.locate(position)?.fileIndex {
+            _ = await files.waitUntilDownloaded(bookID: record.id, path: paths[index])
+        }
+        await load(book, folder: files.folder(for: record.id), at: position)
+    }
+
+    /// Plays a library book from where it was left, loading it first unless it's the current one.
+    func play(_ record: BookRecord, in context: ModelContext) async {
+        if book?.id != record.id {
+            await load(record, at: PlaybackProgress.position(of: record.id, in: context))
+        }
+        play()
     }
 }

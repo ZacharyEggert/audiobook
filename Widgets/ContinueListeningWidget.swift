@@ -46,6 +46,8 @@ struct ContinueListeningWidget: Widget {
     }
 }
 
+/// ponytail: system styles instead of `Theme` (CLAUDE.md), which the extension doesn't compile; they also follow the
+/// tinted and clear Home Screen modes. Share `Theme` and its color sets with the extension if the widget needs brand color.
 struct ContinueListeningView: View {
     let entry: ContinueListeningEntry
     @Environment(\.widgetFamily) private var family

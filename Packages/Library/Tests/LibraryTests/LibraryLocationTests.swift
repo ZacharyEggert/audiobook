@@ -70,4 +70,22 @@ struct LibraryLocationTests {
         #expect(files.downloadState(bookID: id, audioPaths: ["a.mp3"]) == .downloaded)
         #expect(files.downloadState(bookID: id, audioPaths: ["missing.mp3"]) == .notDownloaded)
     }
+
+    @Test func `waiting for a file returns once it arrives`() async throws {
+        defer { try? FileManager.default.removeItem(at: base) }
+        let id = try book(in: local)
+        let files = LibraryFiles(root: local)
+        #expect(await files.waitUntilDownloaded(bookID: id, path: "a.mp3"))
+        let late = files.folder(for: id).appending(path: "b.mp3")
+        Task {
+            try await Task.sleep(for: .milliseconds(50))
+            FileManager.default.createFile(atPath: late.path, contents: Data())
+        }
+        #expect(await files.waitUntilDownloaded(bookID: id, path: "b.mp3", poll: .milliseconds(10)))
+    }
+
+    @Test func `waiting for a file gives up after the timeout`() async {
+        let files = LibraryFiles(root: local)
+        #expect(await !files.waitUntilDownloaded(bookID: UUID(), path: "a.mp3", timeout: .milliseconds(30), poll: .milliseconds(10)))
+    }
 }
