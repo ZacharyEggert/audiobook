@@ -270,3 +270,31 @@ import Testing
         #expect(NowPlaying.globalTime(remote: 5, player: player, usesChapterTime: false) == 5)
     }
 }
+
+/// `resume()`, for Siri and widgets launching the app.
+extension PlayerControllerTests {
+    @Test func `resume with nothing loaded restores the last book then plays`() async {
+        let book = book
+        let folder = folder
+        player.restoreLastBook = { [unowned self] in await player.load(book, folder: folder, at: 30) }
+        await player.resume()
+        #expect(player.book?.id == book.id)
+        #expect(player.position == 30)
+        #expect(player.isPlaying)
+    }
+
+    @Test func `resume with a book loaded plays it without restoring`() async {
+        let player = await loaded(at: 10)
+        var restored = false
+        player.restoreLastBook = { restored = true }
+        await player.resume()
+        #expect(!restored)
+        #expect(player.isPlaying)
+    }
+
+    @Test func `resume with nothing to restore stays idle`() async {
+        await player.resume()
+        #expect(player.book == nil)
+        #expect(!player.isPlaying)
+    }
+}

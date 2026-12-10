@@ -82,6 +82,8 @@ import Observation
     @ObservationIgnored public var onRateChange: ((UUID, Float) -> Void)?
     /// The speed remembered for a book, if any; `load` uses it instead of `defaultRate`.
     @ObservationIgnored public var savedRate: ((UUID) -> Float?)?
+    /// Loads the last played book; `resume()` calls it when nothing is loaded, e.g. Siri or a widget launching the app.
+    @ObservationIgnored public var restoreLastBook: (() async -> Void)?
 
     @ObservationIgnored public private(set) var engine: any PlaybackEngine
     @ObservationIgnored private let makeEngine: () -> any PlaybackEngine
@@ -317,6 +319,16 @@ import Observation
             chapter = current
             onTimingChange?()
         }
+    }
+}
+
+public extension PlayerController {
+    /// Plays the loaded book, or the last played one when none is loaded.
+    func resume() async {
+        if book == nil {
+            await restoreLastBook?()
+        }
+        play()
     }
 }
 

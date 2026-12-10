@@ -98,7 +98,7 @@ struct SearchScreen: View {
             if player.book?.id == hit.book.id {
                 await player.seek(to: start)
             } else {
-                await player.load(hit.book.book, folder: LibraryFiles().folder(for: hit.book.id), at: start)
+                await player.load(hit.book, at: start)
             }
             player.play()
             openPlayer()

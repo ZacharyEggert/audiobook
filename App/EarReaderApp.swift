@@ -1,3 +1,4 @@
+import AppIntents
 import Library
 import Playback
 import SwiftData
@@ -34,16 +35,16 @@ struct EarReaderApp: App {
                   let next = books.nextInSeries(after: finished)
             else { return }
             Task {
-                await player.load(
-                    next.book,
-                    folder: LibraryFiles().folder(for: next.id),
-                    at: PlaybackProgress.position(of: next.id, in: context),
-                )
+                await player.load(next, at: PlaybackProgress.position(of: next.id, in: context))
                 player.play()
             }
         }
         player.onListeningSample = { ListeningLog.record($0, in: context) }
         player.onAddBookmark = { Bookmarks.add(bookID: $0, position: $1, in: context) }
+        let store = container
+        player.restoreLastBook = { await EarReaderApp.restoreLastBook(player, container: store) }
+        AppDependencyManager.shared.add(dependency: player)
+        AppDependencyManager.shared.add(dependency: store)
         _player = State(initialValue: player)
         _nowPlaying = State(initialValue: NowPlaying(player: player) { book in
             await CoverCache.image(bookID: book.id, coverRef: book.coverRef, size: .player)?.cgImage
@@ -58,7 +59,7 @@ struct EarReaderApp: App {
                 .environment(imports)
                 .environment(player)
                 .onOpenURL { imports.open($0) }
-                .task { await restoreLastBook() }
+                .task { await Self.restoreLastBook(player, container: container) }
                 .onChange(of: player.sleepTimer.isActive, initial: true) {
                     shake.onShake = { player.extendSleepTimer() }
                     if player.sleepTimer.isActive {
@@ -82,10 +83,10 @@ struct EarReaderApp: App {
     }
 
     /// Loads the last book paused where it was left, so the mini player shows it.
-    private func restoreLastBook() async {
+    private static func restoreLastBook(_ player: PlayerController, container: ModelContainer) async {
         guard player.book == nil,
               let (record, position) = PlaybackProgress.lastBook(in: container.mainContext, files: LibraryFiles())
         else { return }
-        await player.load(record.book, folder: LibraryFiles().folder(for: record.id), at: position)
+        await player.load(record, at: position)
     }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import Library
+import Playback
 import SwiftData
 
 /// Where `PlayerController`'s position saves land: one `ProgressRecord` per book (PLAN §4).
@@ -68,5 +69,12 @@ enum PlaybackProgress {
         )
         descriptor.fetchLimit = 1
         return try? context.fetch(descriptor).first
+    }
+}
+
+extension PlayerController {
+    /// Loads a library book from its folder.
+    func load(_ record: BookRecord, at position: TimeInterval) async {
+        await load(record.book, folder: LibraryFiles().folder(for: record.id), at: position)
     }
 }
