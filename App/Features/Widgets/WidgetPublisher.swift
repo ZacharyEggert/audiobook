@@ -52,6 +52,14 @@ import WidgetKit
         )
     }
 
+    /// The book's grid-size cover thumbnail.
+    static func coverJPEG(_ book: Book) async -> Data? {
+        guard let coverRef = book.coverRef,
+              let url = await CoverCache.store.thumbnail(bookID: book.id, coverRef: coverRef, size: .grid)
+        else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
     static func reloadAll() {
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.widgetKind)
         ControlCenter.shared.reloadControls(ofKind: WidgetSnapshot.controlKind)

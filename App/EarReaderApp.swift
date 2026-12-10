@@ -44,17 +44,14 @@ struct EarReaderApp: App {
         player.restoreLastBook = { await EarReaderApp.restoreLastBook(player, container: store) }
         AppDependencyManager.shared.add(dependency: player)
         AppDependencyManager.shared.add(dependency: store)
+        AppServices.player = player
+        AppServices.container = store
         _player = State(initialValue: player)
         let nowPlaying = NowPlaying(player: player) { book in
             await CoverCache.image(bookID: book.id, coverRef: book.coverRef, size: .player)?.cgImage
         }
         _nowPlaying = State(initialValue: nowPlaying)
-        let widgets = WidgetPublisher(player: player) { book in
-            guard let coverRef = book.coverRef,
-                  let url = await CoverCache.store.thumbnail(bookID: book.id, coverRef: coverRef, size: .grid)
-            else { return nil }
-            return try? Data(contentsOf: url)
-        }
+        let widgets = WidgetPublisher(player: player, cover: WidgetPublisher.coverJPEG)
         let updateNowPlaying = player.onTimingChange
         player.onTimingChange = {
             updateNowPlaying?()

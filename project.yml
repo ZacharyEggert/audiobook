@@ -29,6 +29,9 @@ targets:
       path: App/Resources/EarReader.entitlements
       properties:
         com.apple.security.application-groups: [group.llc.ex-nihilo.audiobook]
+        # The CarPlay flag: uncomment once Apple grants the entitlement (6.1) and the profiles include it.
+        # Simulator builds can enable it locally to try the scene in the CarPlay simulator.
+        # com.apple.developer.carplay-audio: true
     info:
       path: App/Resources/Info.plist
       properties:
@@ -36,6 +39,12 @@ targets:
         UILaunchScreen:
           UIColorName: background
         UIBackgroundModes: [audio]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
