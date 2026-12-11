@@ -220,6 +220,7 @@ struct GroupBooksScreen: View {
     @Query private var progressRecords: [ProgressRecord]
     @State private var isSelecting = false
     @State private var selection: Set<UUID> = []
+    @State private var isOrdering = false
 
     private var collection: CollectionRecord? {
         guard case let .collection(id) = group.kind else { return nil }
@@ -256,6 +257,14 @@ struct GroupBooksScreen: View {
             })
         }
         .bulkSelection(isSelecting: $isSelecting, selection: $selection, shown: shown)
+        .toolbar {
+            if group.kind == .series, shown.count > 1, !isSelecting {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Order Series", systemImage: "list.number") { isOrdering = true }
+                }
+            }
+        }
+        .sheet(isPresented: $isOrdering) { SeriesOrderSheet(series: group.name, books: shown) }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
