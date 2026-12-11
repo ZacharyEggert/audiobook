@@ -37,6 +37,22 @@ Options: version:0.1.0 destination:testflight|app-store-review notes:"..."
 
 notes falls back to $RELEASE_NOTES.
 
+### ios screenshots
+
+```sh
+[bundle exec] fastlane ios screenshots
+```
+
+App Store screenshots from UITests/ScreenshotTests on the demo library (see Snapfile).
+
+### ios metadata
+
+```sh
+[bundle exec] fastlane ios metadata
+```
+
+Upload fastlane/metadata and fastlane/screenshots to the editable App Store version. No build, no review.
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.

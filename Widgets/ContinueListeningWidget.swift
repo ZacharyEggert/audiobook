@@ -155,6 +155,6 @@ struct ContinueListeningView: View {
 
     private func remaining(_ snapshot: WidgetSnapshot) -> String {
         let left = Duration.seconds(snapshot.remaining).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
-        return "\(left) left"
+        return String(localized: "\(left) left")
     }
 }

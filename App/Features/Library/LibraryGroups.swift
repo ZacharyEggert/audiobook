@@ -111,7 +111,7 @@ struct GroupListView: View {
                         }
                         .foregroundStyle(Theme.textPrimary)
                     }
-                    .accessibilityValue("\(group.count) \(group.count == 1 ? "book" : "books")")
+                    .accessibilityValue("\(group.count) books")
                     .listRowBackground(Theme.background)
                     .swipeActions {
                         if let collection = collection(group) {
@@ -195,7 +195,13 @@ struct GroupListView: View {
     }
 
     private var emptyTitle: String {
-        "No \(tab.label)"
+        switch tab {
+        case .titles: String(localized: "No Books")
+        case .authors: String(localized: "No Authors")
+        case .series: String(localized: "No Series")
+        case .narrators: String(localized: "No Narrators")
+        case .collections: String(localized: "No Collections")
+        }
     }
 
     private var emptyImage: String {
@@ -208,9 +214,9 @@ struct GroupListView: View {
 
     private var emptyDescription: String {
         switch tab {
-        case .collections: "Collections you make will appear here."
-        case .series: "Books tagged with a series will appear here."
-        default: "Import audiobooks to see them here."
+        case .collections: String(localized: "Collections you make will appear here.")
+        case .series: String(localized: "Books tagged with a series will appear here.")
+        default: String(localized: "Import audiobooks to see them here.")
         }
     }
 }

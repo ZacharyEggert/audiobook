@@ -11,8 +11,7 @@ struct StatsScreen: View {
     @State private var span = Span.days
 
     enum Span: String, CaseIterable, Identifiable {
-        case days = "Daily"
-        case weeks = "Weekly"
+        case days, weeks
 
         var id: Self {
             self
@@ -42,7 +41,7 @@ struct StatsScreen: View {
                     ScrollView {
                         VStack(spacing: 16) {
                             Picker("Range", selection: $span) {
-                                ForEach(Span.allCases) { Text($0.rawValue).tag($0) }
+                                ForEach(Span.allCases) { Text($0 == .days ? "Daily" : "Weekly").tag($0) }
                             }
                             .pickerStyle(.segmented)
                             ListeningChart(buckets: buckets(of: stats), span: span)
@@ -79,7 +78,7 @@ struct StatsScreen: View {
     }
 
     private func streakText(_ days: Int) -> String {
-        days == 1 ? "1 day" : "\(days) days"
+        String(localized: "\(days) days")
     }
 }
 

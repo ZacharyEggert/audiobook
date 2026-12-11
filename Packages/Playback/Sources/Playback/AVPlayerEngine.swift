@@ -49,7 +49,7 @@ import AVFoundation
                 let error = note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? any Error
                 MainActor.assumeIsolated {
                     guard let self, self.items.contains(where: { ObjectIdentifier($0) == item }) else { return }
-                    self.fail(error?.localizedDescription ?? "Playback failed")
+                    self.fail(error?.localizedDescription ?? String(localized: "Playback failed"))
                 }
             },
         ]
@@ -139,7 +139,7 @@ import AVFoundation
         statusObservations = items.map { item in
             item.observe(\.status) { [weak self] item, _ in
                 guard item.status == .failed else { return }
-                let message = item.error?.localizedDescription ?? "Can't play this file"
+                let message = item.error?.localizedDescription ?? String(localized: "Can't play this file")
                 Task { @MainActor in self?.fail(message) }
             }
         }

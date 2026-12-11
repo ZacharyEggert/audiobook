@@ -12,7 +12,6 @@ struct BookDetailScreen: View {
     @Environment(LibraryHealth.self) private var health
     @Environment(\.dismiss) private var dismiss
     @Query private var progressRecords: [ProgressRecord]
-    @State private var isSummaryExpanded = false
     @State private var sheet: Sheet?
     @State private var isRepairing = false
     @State private var editError: String?
@@ -51,7 +50,7 @@ struct BookDetailScreen: View {
                     .padding(.horizontal)
                 }
                 if let summary = book.displaySummary, !summary.isEmpty {
-                    description(summary)
+                    SummaryText(summary: summary)
                 }
                 details
                 chapters
@@ -102,7 +101,7 @@ struct BookDetailScreen: View {
             Task {
                 do {
                     if try await !health.repair(bookID: book.id, with: urls) {
-                        editError = "Some files are still missing. Pick files or a folder with the same file names."
+                        editError = String(localized: "Some files are still missing. Pick files or a folder with the same file names.")
                     }
                 } catch {
                     editError = error.localizedDescription
@@ -131,11 +130,13 @@ struct BookDetailScreen: View {
     }
 
     private var playLabel: String {
-        if isCurrent {
-            player.isPlaying ? "Pause" : "Resume"
-        } else {
-            progress.status == .notStarted ? "Play" : "Resume"
+        if isCurrent, player.isPlaying {
+            return String(localized: "Pause")
         }
+        if !isCurrent, progress.status == .notStarted {
+            return String(localized: "Play")
+        }
+        return String(localized: "Resume")
     }
 
     /// Toggles the loaded book; otherwise loads this one where it was left (from the start once finished) and plays.
@@ -192,7 +193,9 @@ struct BookDetailScreen: View {
                 }
                 if progress.status != .notStarted {
                     HStack(spacing: 8) {
+                        // Hidden: the summary beside it says the same, and a 4 pt element fails the hit-area audit
                         ProgressBar(fraction: progress.fraction, isFinished: progress.status == .finished).frame(width: 120)
+                            .accessibilityHidden(true)
                         Text(progress.summary).font(.caption.monospacedDigit()).foregroundStyle(Theme.textSecondary)
                     }
                     .padding(.top, 4)
@@ -203,38 +206,24 @@ struct BookDetailScreen: View {
         }
     }
 
-    private func description(_ summary: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(summary)
-                .font(.body)
-                .foregroundStyle(Theme.textPrimary)
-                .lineLimit(isSummaryExpanded ? nil : 4)
-            Button(isSummaryExpanded ? "Less" : "More") {
-                withAnimation { isSummaryExpanded.toggle() }
-            }
-            .font(.subheadline.weight(.semibold))
-        }
-        .padding(.horizontal)
-    }
-
     private var details: some View {
         Section {
             VStack(spacing: 0) {
                 if let series = book.displaySeries {
-                    let index = book.displaySeriesIndex.map { ", Book \($0.formatted())" } ?? ""
-                    DetailRow(label: "Series", value: series + index)
+                    let index = book.displaySeriesIndex.map { String(localized: ", Book \($0.formatted())") } ?? ""
+                    DetailRow(label: String(localized: "Series"), value: series + index)
                 }
-                DetailRow(label: "Length", value: BookProgress.format(book.duration))
+                DetailRow(label: String(localized: "Length"), value: BookProgress.format(book.duration))
                 if let year = book.year {
-                    DetailRow(label: "Year", value: String(year))
+                    DetailRow(label: String(localized: "Year"), value: String(year))
                 }
                 if let genre = book.genre {
-                    DetailRow(label: "Genre", value: genre)
+                    DetailRow(label: String(localized: "Genre"), value: genre)
                 }
                 if let publisher = book.publisher {
-                    DetailRow(label: "Publisher", value: publisher)
+                    DetailRow(label: String(localized: "Publisher"), value: publisher)
                 }
-                DetailRow(label: "Added", value: book.dateAdded.formatted(date: .abbreviated, time: .omitted))
+                DetailRow(label: String(localized: "Added"), value: book.dateAdded.formatted(date: .abbreviated, time: .omitted))
             }
             .card()
         } header: {
@@ -253,7 +242,7 @@ struct BookDetailScreen: View {
             }
             .card()
         } header: {
-            SectionHeader("\(chapters.count) \(chapters.count == 1 ? "Chapter" : "Chapters")")
+            SectionHeader("\(chapters.count) Chapters")
         }
     }
 
@@ -267,7 +256,7 @@ struct BookDetailScreen: View {
             }
             .card()
         } header: {
-            SectionHeader("\(files.count) \(files.count == 1 ? "File" : "Files")")
+            SectionHeader("\(files.count) Files")
         }
     }
 }
@@ -303,7 +292,7 @@ private extension BookDetailScreen {
     func missingBanner(count: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(
-                "\(count) of this book's audio \(count == 1 ? "file is" : "files are") missing.",
+                "\(count) of this book's audio files are missing.",
                 systemImage: "exclamationmark.triangle.fill",
             )
             .font(.subheadline.weight(.semibold))
@@ -352,10 +341,35 @@ private struct DetailRow: View {
 }
 
 /// A section title above a card.
-struct SectionHeader: View {
-    let title: String
+/// The book's description, four lines until expanded.
+private struct SummaryText: View {
+    let summary: String
+    @State private var isExpanded = false
 
-    init(_ title: String) {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(summary)
+                .font(.body)
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(isExpanded ? nil : 4)
+            Button {
+                withAnimation { isExpanded.toggle() }
+            } label: {
+                Text(isExpanded ? "Less" : "More")
+                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
+            }
+            .font(.subheadline.weight(.semibold))
+            .accessibilityLabel(isExpanded ? "Show less of the description" : "Show the whole description")
+        }
+        .padding(.horizontal)
+    }
+}
+
+struct SectionHeader: View {
+    let title: LocalizedStringKey
+
+    init(_ title: LocalizedStringKey) {
         self.title = title
     }
 

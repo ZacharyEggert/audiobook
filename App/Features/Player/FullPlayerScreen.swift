@@ -8,6 +8,7 @@ struct FullPlayerScreen: View {
     @Environment(PlayerController.self) private var player
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isShowingChapters = false
     @State private var isShowingSpeed = false
     @State private var isShowingSleep = false
@@ -54,9 +55,9 @@ struct FullPlayerScreen: View {
                     .foregroundStyle(Theme.textPrimary)
                 Text([book.title, book.authors.formatted(.list(type: .and))].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.subheadline)
-                    .foregroundStyle(Theme.textSecondary)
+                    .foregroundStyle(Theme.textPrimary)
             }
-            .lineLimit(1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
             .multilineTextAlignment(.center)
             ScrubberBar(scrub: $scrub)
             TransportCluster(isShowingSleep: $isShowingSleep)
@@ -74,7 +75,7 @@ struct FullPlayerScreen: View {
             CoverView(bookID: book.id, coverRef: book.coverRef, title: book.title, size: .list, cornerRadius: 0)
                 .scaledToFill()
                 .blur(radius: 60)
-                .overlay(Theme.background.opacity(0.6))
+                .overlay(Theme.background.opacity(0.75))
                 .ignoresSafeArea()
         }
     }
@@ -101,7 +102,7 @@ struct FullPlayerScreen: View {
             }
             Spacer()
             RoutePicker()
-                .frame(width: 32, height: 32)
+                .frame(width: 44, height: 44)
                 .accessibilityLabel("AirPlay")
         }
     }
@@ -133,21 +134,31 @@ private struct ScrubberBar: View {
             }
             .accessibilityLabel(mode == .chapter ? "Chapter position" : "Book position")
             .accessibilityValue("\(BookProgress.clock(span.elapsed(at: global))) of \(BookProgress.clock(span.duration))")
+            // VoiceOver swipes skip like the transport buttons, rather than the slider's default 10% of the span
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: Task { await player.skipForward() }
+                case .decrement: Task { await player.skip(by: -player.skipBackInterval) }
+                @unknown default: break
+                }
+            }
             Button { storedMode = mode.toggled.rawValue } label: {
                 HStack {
                     Text(BookProgress.clock(span.elapsed(at: global)))
                     Spacer()
-                    Text("\(left) left in \(mode.rawValue)")
+                    Text(mode == .chapter ? "\(left) left in chapter" : "\(left) left in book")
                     Spacer()
                     Text("-\(BookProgress.clock(span.remaining(at: global)))")
                 }
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(Theme.textSecondary)
+                .foregroundStyle(Theme.textPrimary)
+                .frame(minHeight: 44)
+                .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Time left in \(mode.rawValue)")
+            .accessibilityLabel(mode == .chapter ? "Time left in chapter" : "Time left in book")
             .accessibilityValue(left)
-            .accessibilityHint("Switches the scrubber to the \(mode.toggled.rawValue)")
+            .accessibilityHint(mode == .chapter ? "Switches the scrubber to the whole book" : "Switches the scrubber to the chapter")
         }
     }
 }
@@ -164,17 +175,15 @@ struct TransportCluster: View {
         GlassEffectContainer(spacing: 16) {
             VStack(spacing: 16) {
                 HStack(spacing: 16) {
-                    Button("Previous Chapter", systemImage: "backward.end.fill") {
-                        Task { await player.previousChapter() }
+                    chapterButton("Previous Chapter", systemImage: "backward.end.fill") {
+                        await player.previousChapter()
                     }
-                    .frame(width: 44, height: 44)
-                    skip(by: -player.skipBackInterval, symbol: "gobackward", label: "Skip back")
+                    skip(by: -player.skipBackInterval, symbol: "gobackward", forward: false)
                     GlassPlayButton()
-                    skip(by: player.skipForwardInterval, symbol: "goforward", label: "Skip forward")
-                    Button("Next Chapter", systemImage: "forward.end.fill") {
-                        Task { await player.nextChapter() }
+                    skip(by: player.skipForwardInterval, symbol: "goforward", forward: true)
+                    chapterButton("Next Chapter", systemImage: "forward.end.fill") {
+                        await player.nextChapter()
                     }
-                    .frame(width: 44, height: 44)
                     .disabled(player.chapter.map { $0.index == player.book?.chapters.last?.index } ?? true)
                 }
                 sleepControl
@@ -225,9 +234,21 @@ struct TransportCluster: View {
         Duration.seconds(seconds.rounded(.up)).formatted(.units(allowed: [.hours, .minutes, .seconds]))
     }
 
-    private func skip(by seconds: TimeInterval, symbol: String, label: String) -> some View {
+    /// The whole 44 pt square is the hit area, not just the symbol.
+    private func chapterButton(_ title: LocalizedStringKey, systemImage: String, action: @escaping () async -> Void) -> some View {
+        Button { Task { await action() } } label: {
+            Label(title, systemImage: systemImage)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+    }
+
+    private func skip(by seconds: TimeInterval, symbol: String, forward: Bool) -> some View {
         let interval = Int(abs(seconds))
-        return Button("\(label) \(interval) seconds", systemImage: "\(symbol).\(interval)") {
+        return Button(
+            forward ? "Skip forward \(interval) seconds" : "Skip back \(interval) seconds",
+            systemImage: "\(symbol).\(interval)",
+        ) {
             skips += 1
             Task { await player.skip(by: seconds) }
         }
@@ -251,6 +272,7 @@ struct GlassPlayButton: View {
         .foregroundStyle(Theme.onPrimary)
         .frame(width: 84, height: 84)
         .glassEffect(.regular.tint(Theme.primary).interactive(), in: .circle)
+        .accessibilityIdentifier("player.playPause")
     }
 }
 

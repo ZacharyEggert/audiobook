@@ -44,13 +44,18 @@ struct ChapterRow: View {
     let chapter: Chapter
     let position: TimeInterval
     let isCurrent: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var fraction: Double {
         chapter.duration > 0 ? min(max((position - chapter.start) / chapter.duration, 0), 1) : 0
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        // Stacked at accessibility sizes, so the title keeps the full width
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        layout {
             Text(chapter.index + 1, format: .number)
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(Theme.textSecondary)
@@ -63,7 +68,9 @@ struct ChapterRow: View {
                     ProgressBar(fraction: fraction)
                 }
             }
-            Spacer(minLength: 12)
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: 12)
+            }
             if fraction >= 1, !isCurrent {
                 Image(systemName: "checkmark")
                     .font(.caption)

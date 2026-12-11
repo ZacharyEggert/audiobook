@@ -12,11 +12,11 @@ enum LibraryTab: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .titles: "Titles"
-        case .authors: "Authors"
-        case .series: "Series"
-        case .narrators: "Narrators"
-        case .collections: "Collections"
+        case .titles: String(localized: "Titles")
+        case .authors: String(localized: "Authors")
+        case .series: String(localized: "Series")
+        case .narrators: String(localized: "Narrators")
+        case .collections: String(localized: "Collections")
         }
     }
 }
@@ -82,17 +82,10 @@ private struct TitlesView: View {
         let shown = books.arranged(sort: sort, filter: filter, progress: progress)
         Group {
             if books.isEmpty {
-                ContentUnavailableView {
-                    Label("No Books", systemImage: "books.vertical")
-                } description: {
-                    Text("Import audiobooks from Files, or add them with Finder.")
-                } actions: {
-                    Button("Import") { isPicking = true }
-                        .buttonStyle(.glassProminent)
-                }
+                ImportGuide { isPicking = true }
             } else if shown.isEmpty {
                 ContentUnavailableView {
-                    Label("No \(filter.label) Books", systemImage: "line.3.horizontal.decrease")
+                    Label(filter.emptyTitle, systemImage: "line.3.horizontal.decrease")
                 } actions: {
                     Button("Show All") { filter = .all }
                 }

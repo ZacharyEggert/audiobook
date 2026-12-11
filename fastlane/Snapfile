@@ -1,0 +1,11 @@
+# App Store screenshots from UITests/ScreenshotTests on the demo library: `bundle exec fastlane screenshots`.
+# 6.9" is the only iPhone size App Store Connect requires; it scales them for smaller displays.
+devices(["iPhone 17 Pro Max"])
+languages(["en-US"])
+scheme("EarReader")
+only_testing(["EarReaderUITests/ScreenshotTests"])
+output_directory("./fastlane/screenshots")
+clear_previous_screenshots(true)
+override_status_bar(true)
+# ScreenshotTests saves into fastlane's cache folder itself instead of vendoring SnapshotHelper.swift.
+skip_helper_version_check(true)

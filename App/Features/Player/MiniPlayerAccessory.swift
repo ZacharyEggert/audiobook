@@ -37,12 +37,12 @@ struct MiniPlayerAccessory: View {
                 .accessibilityValue(player.chapter?.title ?? "")
                 .accessibilityHint("Opens the player")
 
-                Button(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
+                control(player.isPlaying ? "Pause" : "Play", systemImage: player.isPlaying ? "pause.fill" : "play.fill") {
                     player.toggle()
                 }
                 .contentTransition(.symbolEffect(.replace))
                 if !isInline {
-                    Button(
+                    control(
                         "Skip forward \(Int(player.skipForwardInterval)) seconds",
                         systemImage: "goforward.\(Int(player.skipForwardInterval))",
                     ) {
@@ -54,6 +54,15 @@ struct MiniPlayerAccessory: View {
             .font(.title3)
             .foregroundStyle(Theme.textPrimary)
             .padding(.horizontal, isInline ? 12 : 16)
+        }
+    }
+
+    /// A 44 pt hit area around the symbol.
+    private func control(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
     }
 }

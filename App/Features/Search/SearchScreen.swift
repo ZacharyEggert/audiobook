@@ -85,7 +85,7 @@ struct SearchScreen: View {
                         }
                         .foregroundStyle(Theme.textPrimary)
                     }
-                    .accessibilityValue("\(group.count) \(group.count == 1 ? "book" : "books")")
+                    .accessibilityValue("\(group.count) books")
                 }
             }
         }

@@ -39,7 +39,7 @@ struct BulkEditSheet: View {
                             .disabled(series.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }
-                Section("\(books.count) \(books.count == 1 ? "Book" : "Books")") {
+                Section("\(books.count) Books") {
                     ForEach(Array(books.enumerated()), id: \.element.id) { position, book in
                         LabeledContent {
                             if changesSeries, numbersSeries, !series.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -113,7 +113,7 @@ private struct BulkSelection: ViewModifier {
                         Button("Edit (\(selection.count))") { isEditing = true }
                             .buttonStyle(.glassProminent)
                             .disabled(selection.isEmpty)
-                            .accessibilityLabel("Edit \(selection.count) \(selection.count == 1 ? "Book" : "Books")")
+                            .accessibilityLabel("Edit \(selection.count) Books")
                     }
                 }
             }

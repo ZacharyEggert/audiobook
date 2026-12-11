@@ -1,0 +1,51 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ left" : {
+
+    },
+    "Audiobook" : {
+
+    },
+    "Continue Listening" : {
+
+    },
+    "Ear Reader" : {
+
+    },
+    "Import a book in Ear Reader" : {
+
+    },
+    "No Book" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Pause %@" : {
+
+    },
+    "Play" : {
+
+    },
+    "Play %@" : {
+
+    },
+    "Play Audiobook" : {
+
+    },
+    "Play or Pause Audiobook" : {
+
+    },
+    "Playing" : {
+
+    },
+    "Plays or pauses the book you're listening to." : {
+
+    },
+    "The book you're listening to, with play and pause." : {
+
+    }
+  },
+  "version" : "1.0"
+}

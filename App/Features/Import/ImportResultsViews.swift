@@ -24,9 +24,9 @@ struct ImportProgressView: View {
     private var accessibilityValue: String {
         guard let progress else { return "" }
         let phase = switch progress.phase {
-        case .copying: "Copying files"
-        case .reading: "Reading files"
-        case .saving: "Saving books"
+        case .copying: String(localized: "Copying files")
+        case .reading: String(localized: "Reading files")
+        case .saving: String(localized: "Saving books")
         }
         return "\(phase), \(progress.completed) of \(progress.total)"
     }
@@ -49,7 +49,7 @@ struct ImportResultsSheet: View {
             List {
                 let flagged = books.filter(\.needsReview)
                 if !books.isEmpty {
-                    Section("Imported \(books.count) \(books.count == 1 ? "Book" : "Books")") {
+                    Section("Imported \(books.count) Books") {
                         ForEach(books) { ImportedBookRow(book: $0) }
                     }
                 }
@@ -63,7 +63,7 @@ struct ImportResultsSheet: View {
                     }
                 }
                 if !summary.failures.isEmpty {
-                    Section("Couldn't Import \(summary.failures.count) \(summary.failures.count == 1 ? "File" : "Files")") {
+                    Section("Couldn't Import \(summary.failures.count) Files") {
                         ForEach(Array(summary.failures.enumerated()), id: \.offset) { _, failure in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(failure.path).font(.subheadline).foregroundStyle(Theme.textPrimary)
@@ -96,7 +96,7 @@ private struct ImportedBookRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(book.displayTitle).font(.subheadline).foregroundStyle(Theme.textPrimary)
                 Text(
-                    "\(book.orderedFiles.count) \(book.orderedFiles.count == 1 ? "file" : "files") · \(BookProgress.format(book.duration))",
+                    "\(book.orderedFiles.count) files · \(BookProgress.format(book.duration))",
                 )
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)

@@ -17,7 +17,7 @@ import Testing
     #expect(result.duration == 6)
 }
 
-@Test func `throws without a fLaC marker`() throws {
+@Test func `throws without a fLaC marker`() {
     #expect(throws: ParseError.malformed("no fLaC marker")) { try FLACParser.parse(fixture("chapters.m4b")) }
     #expect(throws: ParseError.malformed("no fLaC marker")) { try FLACParser.parse(Data()) }
 }

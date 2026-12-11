@@ -74,7 +74,7 @@ import Testing
         engine.pause()
     }
 
-    @Test func `load throws for a corrupt file`() async throws {
+    @Test func `load throws for a corrupt file`() async {
         let folder = fixture("")
         let book = Book(title: "Corrupt", files: [AudioFile(relativePath: "corrupt.m4b", duration: 1, format: "mp4")], chapters: [])
         await #expect(throws: (any Error).self) { try await engine.load(book, folder: folder, at: 0) }

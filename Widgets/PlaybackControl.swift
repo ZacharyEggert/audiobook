@@ -21,12 +21,12 @@ struct PlaybackControl: ControlWidget {
 
     struct Provider: ControlValueProvider {
         var previewValue: Value {
-            Value(isPlaying: false, title: "Audiobook")
+            Value(isPlaying: false, title: String(localized: "Audiobook"))
         }
 
         func currentValue() async throws -> Value {
             let snapshot = WidgetSnapshot.load()
-            return Value(isPlaying: snapshot?.isPlaying ?? false, title: snapshot?.title ?? "No Book")
+            return Value(isPlaying: snapshot?.isPlaying ?? false, title: snapshot?.title ?? String(localized: "No Book"))
         }
     }
 }
