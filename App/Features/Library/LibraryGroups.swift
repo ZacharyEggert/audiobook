@@ -159,7 +159,11 @@ struct GroupListView: View {
     }
 
     private var isNamingNew: Bool {
-        if case .new = naming { true } else { false }
+        if case .new = naming {
+            true
+        } else {
+            false
+        }
     }
 
     private func startNaming(_ target: Naming) {

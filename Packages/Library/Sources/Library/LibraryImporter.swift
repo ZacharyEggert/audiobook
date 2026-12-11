@@ -131,7 +131,9 @@ public actor LibraryImporter: ModelActor {
             func addNext() {
                 guard let path = pending.next() else { return }
                 let url = staging.appending(path: path)
-                group.addTask { await (path, Result { try await AudioProbe.probe(url) }) }
+                group.addTask {
+                    do { return try await (path, .success(AudioProbe.probe(url))) } catch { return (path, .failure(error)) }
+                }
             }
             for _ in 0 ..< Self.probeConcurrency {
                 addNext()
