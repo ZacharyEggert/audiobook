@@ -17,7 +17,7 @@ concurrency:
 
 env:
   # Xcode version lives in .xcode-version; simulator pinned here.
-  SIMULATOR: "platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5"
+  SIMULATOR: "platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2"
 
 jobs:
   # Linux, so it costs 1x. Pinned to the local brew versions; bump together.
@@ -30,7 +30,7 @@ jobs:
 
   # Packages and app in one macOS job, to pay for one runner start and checkout.
   test:
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
       - run: sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app"

@@ -56,7 +56,7 @@ jobs:
   # No test run: master only changes through a PR that passed CI.
   release:
     needs: validate
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: production
     permissions:
       contents: write # tag + GitHub Release

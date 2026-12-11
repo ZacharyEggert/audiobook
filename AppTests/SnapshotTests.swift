@@ -82,7 +82,7 @@ struct SnapshotTests {
         // Drawn in the host app's window: layer rendering drops glass and much of iOS 26's SwiftUI content.
         let window = Snapshotting<UIViewController, UIImage>.image(
             drawHierarchyInKeyWindow: true, precision: 0.99, perceptualPrecision: 0.98,
-            size: CGSize(width: 402, height: 874), traits: traits, // iPhone 17 Pro, CI's simulator
+            size: CGSize(width: 402, height: 874), traits: traits, // iPhone 17 Pro size; CI runs iPhone 18 Pro
         )
         // ponytail: stored at 1× to keep references small (~3 MB for all); drop the map if diffs get hard to read
         let oneX = Snapshotting<UIViewController, UIImage>(pathExtension: "png", diffing: window.diffing) {
