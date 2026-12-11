@@ -22,10 +22,14 @@ import XCTest
         shot("04-SleepTimer")
         app.buttons["Done"].tap()
         app.buttons["Close"].tap()
+        // Taps on the tab bar are dropped while the player is still dismissing
+        XCTAssertTrue(app.buttons["Close"].waitForNonExistence(timeout: 5))
 
         app.tabBars.buttons["Library"].tap()
+        let mobyDick = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Moby-Dick'")).firstMatch
+        XCTAssertTrue(mobyDick.waitForExistence(timeout: 5))
         shot("05-Library")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Moby-Dick'")).firstMatch.tap()
+        mobyDick.tap()
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
         shot("06-BookDetail")
 
