@@ -88,9 +88,11 @@ struct SnapshotTests {
         let oneX = Snapshotting<UIViewController, UIImage>(pathExtension: "png", diffing: window.diffing) {
             window.snapshot($0).map(Self.oneX)
         }
+        // The player's cover fills what the navigation bar leaves; captured before the bar settles, it comes out larger
+        let settled = Snapshotting.wait(for: 0.3, on: oneX)
         assertSnapshot(
             of: UIHostingController(rootView: root),
-            as: oneX,
+            as: settled,
             named: variant.rawValue,
             testName: testName.components(separatedBy: "(").first ?? testName,
             line: line,
