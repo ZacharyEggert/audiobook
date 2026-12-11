@@ -291,8 +291,8 @@ jobs:
   lint:            # ubuntu-latest, pinned swiftformat/swiftlint Docker images
     - swiftformat --lint . && swiftlint --strict
 
-  test:            # macos-26, one job: packages then app
-    - sudo xcode-select -s /Applications/Xcode_26.<pinned>.app   # iOS 26 SDK needs Xcode 26 (macos-26 runner image)
+  test:            # xcode-27 image, one job: packages then app
+    - sudo xcode-select -s /Applications/Xcode_27.<pinned>.app   # xcode-27 runner image (macOS 27)
     - swift test --package-path Packages/<each> --enable-code-coverage
     - cache: ~/Library/Developer/Xcode/DerivedData/**/SourcePackages, keyed on Package.resolved
     - brew install xcodegen && xcodegen generate

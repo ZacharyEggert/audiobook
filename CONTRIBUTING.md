@@ -26,7 +26,7 @@ for p in Packages/*/; do swift test --package-path "$p"; done
 
 # App (same destination as CI)
 xcodebuild test -scheme EarReader \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5' \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2' \
   CODE_SIGNING_ALLOWED=NO
 ```
 
