@@ -103,6 +103,6 @@ Screenshots are 6.9" (iPhone 17 Pro Max), the only iPhone size App Store Connect
 
 ### Privacy
 
-`App/Resources/PrivacyInfo.xcprivacy` and `Widgets/PrivacyInfo.xcprivacy` declare no tracking and no collected data. The app's manifest lists the required-reason APIs it calls (`UserDefaults`, file timestamps, free disk space). Add a reason there when new code calls another API from [Apple's list](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).
+`App/Resources/PrivacyInfo.xcprivacy` and `Widgets/PrivacyInfo.xcprivacy` declare no tracking and no collected data. The app's manifest lists the required-reason APIs it calls (`UserDefaults`, file timestamps, free disk space for import checks and the storage screen). Add a reason there when new code calls another API from [Apple's list](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).
 
 App Store Connect → App Privacy is answered once by hand: **Data Not Collected**.

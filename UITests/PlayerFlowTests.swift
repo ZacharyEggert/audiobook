@@ -115,9 +115,9 @@ import XCTest
         let types = XCUIAccessibilityAuditType.all.subtracting([.contrast, .textClipped, .dynamicType])
         try app.performAccessibilityAudit(for: types) { issue in
             // No element: system chrome or content behind a modal sheet, neither ours to fix
-            guard issue.element != nil else { return true }
-            let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' \($0.frame)" } ?? "?"
-            self.issues.append("\(screen): \(issue.compactDescription): \(element)")
+            guard let element = issue.element else { return true }
+            self.issues
+                .append("\(screen): \(issue.compactDescription): \(element.elementType.rawValue) '\(element.label)' \(element.frame)")
             return true
         }
     }

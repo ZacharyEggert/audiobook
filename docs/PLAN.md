@@ -272,7 +272,7 @@ All text/background pairs are checked against WCAG AA in a unit test that loads 
 | Core logic | `BookTimeline` locate/global round-trips (property-style), chapter normalization, grouping heuristics (table-driven: file trees → expected books), metadata precedence, smart-rewind table, sleep-timer state machine | `swift test` in `AudiobookCore`, `Playback` (with a fake clock) |
 | Engine integration | Real `AVPlayerEngine` on the simulator: load an m4b and seek to chapter 3; play a 3-file MP3 book and seek across a file boundary; rate change; resume position | XCTest in the app test target |
 | Library | Import of each fixture type, zip import, re-scan keeps overrides, SwiftData in-memory store | XCTest |
-| UI snapshots | Home, Library, Player, Chapters, Sleep sheet in light/dark, at default and AX3 Dynamic Type, and with Reduce Transparency | swift-snapshot-testing (recorded on the CI simulator model) |
+| UI snapshots | Home, Library, Book detail, Player, Chapters, Sleep sheet in light/dark, at default and AX3 Dynamic Type, and with Increase Contrast (Reduce Transparency can't be forced in-process; it's a manual check) | swift-snapshot-testing (recorded on the CI simulator model) |
 | UI flows | Seeded library via the `-UITestSeedLibrary` launch argument: open a book, play/pause, jump to a chapter, add a bookmark, set the sleep timer, change speed | XCUITest |
 
 **Fixtures** come from `scripts/make-fixtures.sh` (ffmpeg, a sine/silence source at low bitrate, a few seconds each), and the output is committed:

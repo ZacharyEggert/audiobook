@@ -36,7 +36,7 @@ import XCTest
     /// Saves to `~/Library/Caches/tools.fastlane/screenshots/<device>-<name>.png` on the host, as fastlane's
     /// SnapshotHelper does. ponytail: no language switching; add SnapshotHelper's locale handling with a second language
     private func shot(_ name: String) {
-        sleep(1) // let transitions and glass settle
+        sleep(1) // ponytail: fixed settle for transitions and glass; wait on an element if shots come out mid-animation
         let screenshot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = name

@@ -9,7 +9,7 @@ import Testing
 import UIKit
 
 /// Key screens from the demo library, light and dark, at AX3 and with Increase Contrast (PLAN §7). Reduce Transparency
-/// can't be forced in-process (no trait, read-only environment value), so the accessibility audit in the UI tests covers it.
+/// can't be forced in-process (no trait, read-only environment value), so it stays a manual check (docs/ACCESSIBILITY.md).
 ///
 /// References are recorded on the CI simulator only, since rendering differs between Xcode versions: run the CI
 /// workflow with `record`, or let a PR run record missing ones, then commit the `__Snapshots__` artifact.
