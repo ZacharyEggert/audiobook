@@ -3,6 +3,13 @@ name: CI
 # PRs only: macOS minutes bill at 10x on a private repo, and master only changes through a green PR.
 on:
   pull_request:
+  # Re-record every snapshot reference on the CI simulator; commit the uploaded __Snapshots__ artifact.
+  workflow_dispatch:
+    inputs:
+      record:
+        description: Re-record all snapshot references
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -35,7 +42,13 @@ jobs:
             echo "::endgroup::"
           done
       - run: brew install xcodegen && xcodegen generate
-      - run: |
+      - env:
+          # TEST_RUNNER_ variables reach the test process without the prefix.
+          TEST_RUNNER_SNAPSHOT_TESTS: "1"
+          # "missing" records references that aren't committed yet (the test still fails); "all" re-records.
+          TEST_RUNNER_SNAPSHOT_TESTING_RECORD: ${{ inputs.record && 'all' || 'missing' }}
+          TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ runner.temp }}/snapshot-failures
+        run: |
           set -o pipefail
           xcodebuild test \
             -scheme EarReader \
@@ -47,3 +60,11 @@ jobs:
         with:
           name: TestResults.xcresult
           path: TestResults.xcresult
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snapshots
+          path: |
+            AppTests/__Snapshots__
+            ${{ runner.temp }}/snapshot-failures
+          if-no-files-found: ignore

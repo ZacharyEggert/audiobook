@@ -30,7 +30,19 @@ xcodebuild test -scheme EarReader \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-New tests use Swift Testing (`@Test`, `#expect`).
+New tests use Swift Testing (`@Test`, `#expect`). UI tests (`UITests/`) use XCTest, as XCUITest requires.
+
+### Demo library
+
+Launching with `-UITestSeedLibrary` (Debug builds) replaces the library with ten public-domain classics in an in-memory store, played by a fake engine. UI tests, snapshot tests and App Store screenshots all use it (`App/Debug/DemoLibrary.swift`). Add it to the scheme's arguments to try it in the simulator.
+
+### Snapshots
+
+`AppTests/SnapshotTests.swift` renders key screens light and dark, at AX3 and with Increase Contrast. Rendering differs between Xcode versions, so references are recorded on CI only, and the suite is skipped unless `SNAPSHOT_TESTS` is set:
+
+- A new snapshot: the PR's CI run records it and fails. Download the `snapshots` artifact, copy it into `AppTests/__Snapshots__` and commit.
+- A deliberate UI change: Actions → **CI** → Run workflow with **record** ticked, then commit the artifact the same way.
+- A failure: the `snapshots` artifact also holds the failing images.
 
 ### Fixtures
 

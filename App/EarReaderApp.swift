@@ -20,14 +20,11 @@ struct EarReaderApp: App {
         #if DEBUG
             CloudKitSchema.initializeIfRequested() // before SwiftData opens its own CloudKit mirror
         #endif
-        do {
-            container = try LibraryStore.makeContainer()
-        } catch {
-            fatalError("Couldn't open the library store: \(error)")
-        }
+        container = Self.openLibrary()
         _imports = State(initialValue: ImportCoordinator(container: container))
         _health = State(initialValue: LibraryHealth(container: container))
-        let player = PlayerController(makeEngine: { AVPlayerEngine() })
+        let isDemo = Self.isDemo
+        let player = PlayerController(makeEngine: { isDemo ? FakeEngine() as any PlaybackEngine : AVPlayerEngine() })
         PlayerSettings.apply(to: player) // also wires per-book speeds
         let context = container.mainContext
         player.onBookFinished = { id in
@@ -82,6 +79,12 @@ struct EarReaderApp: App {
                         libraryError = "iCloud couldn't take \(stuck) of your books, so they stay on this device. "
                             + "Free up iCloud storage, then reopen Ear Reader to try again."
                     }
+                    #if DEBUG
+                        if Self.isDemo {
+                            await LibraryLocation.ready()
+                            DemoLibrary.writePlaceholderAudio()
+                        }
+                    #endif
                     await Self.restoreLastBook(player, container: container)
                     await health.check()
                 }
@@ -110,6 +113,30 @@ struct EarReaderApp: App {
             default: break
             }
         }
+    }
+
+    /// The library store, or with `-UITestSeedLibrary` the demo library in memory, with settings reset.
+    private static func openLibrary() -> ModelContainer {
+        do {
+            guard isDemo else { return try LibraryStore.makeContainer() }
+            let container = try LibraryStore.makeContainer(directory: nil)
+            #if DEBUG
+                UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "")
+                DemoLibrary.seed(into: container.mainContext)
+            #endif
+            return container
+        } catch {
+            fatalError("Couldn't open the library store: \(error)")
+        }
+    }
+
+    /// Launched with `-UITestSeedLibrary`: the demo library in memory, played by a fake engine. Debug builds only.
+    private static var isDemo: Bool {
+        #if DEBUG
+            DemoLibrary.isRequested
+        #else
+            false
+        #endif
     }
 
     /// Loads the last book paused where it was left, so the mini player shows it.

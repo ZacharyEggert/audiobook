@@ -14,6 +14,9 @@ packages:
   AudiobookCore: { path: Packages/AudiobookCore }
   Playback: { path: Packages/Playback }
   Library: { path: Packages/Library }
+  SnapshotTesting:
+    url: https://github.com/pointfreeco/swift-snapshot-testing
+    exactVersion: 1.19.7
 targets:
   EarReader:
     type: application
@@ -115,17 +118,29 @@ targets:
     sources: [AppTests]
     dependencies:
       - target: EarReader
+      - package: SnapshotTesting
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: llc.ex-nihilo.audiobook.tests
         GENERATE_INFOPLIST_FILE: YES
+  EarReaderUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: EarReader
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: llc.ex-nihilo.audiobook.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: EarReader
 schemes:
   EarReader:
     build:
       targets:
         EarReader: all
     test:
-      targets: [EarReaderTests]
+      targets: [EarReaderTests, EarReaderUITests]
     run:
       # Tick in Edit Scheme > Arguments to create every CloudKit record type in Development (App/Debug/CloudKitSchema.swift).
       commandLineArguments:

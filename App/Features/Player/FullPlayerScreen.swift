@@ -251,6 +251,7 @@ struct GlassPlayButton: View {
         .foregroundStyle(Theme.onPrimary)
         .frame(width: 84, height: 84)
         .glassEffect(.regular.tint(Theme.primary).interactive(), in: .circle)
+        .accessibilityIdentifier("player.playPause")
     }
 }
 
