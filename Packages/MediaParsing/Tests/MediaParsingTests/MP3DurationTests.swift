@@ -54,7 +54,7 @@ private func be32(_ value: UInt32) -> Data {
     #expect(duration == TimeInterval(10 * 417 * 8) / 128_000)
 }
 
-@Test func `throws without an MPEG frame`() throws {
+@Test func `throws without an MPEG frame`() {
     #expect(throws: ParseError.malformed("no MPEG audio frame")) { try MP3Duration.duration(of: Data(count: 1000)) }
     #expect(throws: ParseError.malformed("no MPEG audio frame")) { try MP3Duration.duration(of: Data(), audioStart: 5) }
     #expect(throws: ParseError.malformed("no MPEG audio frame")) { try MP3Duration.duration(of: fixture("chapters.flac")) }

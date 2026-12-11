@@ -82,14 +82,7 @@ private struct TitlesView: View {
         let shown = books.arranged(sort: sort, filter: filter, progress: progress)
         Group {
             if books.isEmpty {
-                ContentUnavailableView {
-                    Label("No Books", systemImage: "books.vertical")
-                } description: {
-                    Text("Import audiobooks from Files, or add them with Finder.")
-                } actions: {
-                    Button("Import") { isPicking = true }
-                        .buttonStyle(.glassProminent)
-                }
+                ImportGuide { isPicking = true }
             } else if shown.isEmpty {
                 ContentUnavailableView {
                     Label("No \(filter.label) Books", systemImage: "line.3.horizontal.decrease")

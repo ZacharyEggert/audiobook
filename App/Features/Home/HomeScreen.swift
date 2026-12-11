@@ -18,14 +18,7 @@ struct HomeScreen: View {
         NavigationStack {
             Group {
                 if rows.isEmpty {
-                    ContentUnavailableView {
-                        Label("No Books", systemImage: "headphones")
-                    } description: {
-                        Text("Import audiobooks from Files, or add them with Finder.")
-                    } actions: {
-                        Button("Import") { isPicking = true }
-                            .buttonStyle(.glassProminent)
-                    }
+                    ImportGuide { isPicking = true }
                 } else {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 24) {

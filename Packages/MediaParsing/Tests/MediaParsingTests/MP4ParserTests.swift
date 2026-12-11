@@ -51,7 +51,7 @@ private let fixtureChapters = [
     #expect(chapters.map(\.start) == [0, 2, 4.5])
 }
 
-@Test func `throws on truncated moov`() throws {
+@Test func `throws on truncated moov`() {
     #expect {
         try MP4Parser.parse(fixture("corrupt.m4b"))
     } throws: { error in
@@ -63,7 +63,7 @@ private let fixtureChapters = [
     }
 }
 
-@Test func `throws when there is no moov`() throws {
+@Test func `throws when there is no moov`() {
     #expect(throws: ParseError.self) { try MP4Parser.parse(fixture("chapters.mp3")) }
     #expect(throws: ParseError.malformed("no moov box")) { try MP4Parser.parse(box("ftyp", Data("M4B ".utf8))) }
 }
