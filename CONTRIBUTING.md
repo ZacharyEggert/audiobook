@@ -92,6 +92,15 @@ Actions → **Release** → Run workflow on `master` (it doesn't re-run CI, sinc
 2. runs `fastlane release` in the `production` environment, which holds the secrets (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`, `MATCH_PASSWORD`, `MATCH_GIT_URL`, `MATCH_DEPLOY_KEY`)
 3. tags `v<version>` and creates a GitHub Release with the notes and the zipped dSYMs
 
+### App Store screenshots and metadata
+
+```sh
+bundle exec fastlane screenshots   # UITests/ScreenshotTests on the demo library → fastlane/screenshots (git-ignored)
+bundle exec fastlane metadata      # uploads fastlane/metadata and the screenshots; no build, no review
+```
+
+Screenshots are 6.9" (iPhone 17 Pro Max), the only iPhone size App Store Connect requires. Covers are the generated placeholders, so no artwork rights are involved. `fastlane/metadata/en-US` holds the listing text, one file per field (`description.txt`, `keywords.txt`, `subtitle.txt`, `support_url.txt`, `privacy_url.txt`, …), in [deliver's layout](https://docs.fastlane.tools/actions/deliver/#available-metadata-folder-options).
+
 ### Privacy
 
 `App/Resources/PrivacyInfo.xcprivacy` and `Widgets/PrivacyInfo.xcprivacy` declare no tracking and no collected data. The app's manifest lists the required-reason APIs it calls (`UserDefaults`, file timestamps, free disk space). Add a reason there when new code calls another API from [Apple's list](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).
