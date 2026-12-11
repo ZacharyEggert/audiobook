@@ -102,17 +102,18 @@ private struct BulkSelection: ViewModifier {
                     }
                     .disabled(shown.isEmpty)
                 }
+                // Top bar, not bottom: the tab bar and mini player cover a bottom bar
                 if isSelecting {
-                    ToolbarItem(placement: .bottomBar) {
+                    ToolbarItem(placement: .topBarLeading) {
                         Button(selection.count == shown.count ? "Deselect All" : "Select All") {
                             selection = selection.count == shown.count ? [] : Set(shown.map(\.id))
                         }
                     }
-                    ToolbarSpacer(.flexible, placement: .bottomBar)
-                    ToolbarItem(placement: .bottomBar) {
-                        Button("Edit \(selection.count) \(selection.count == 1 ? "Book" : "Books")") { isEditing = true }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Edit (\(selection.count))") { isEditing = true }
                             .buttonStyle(.glassProminent)
                             .disabled(selection.isEmpty)
+                            .accessibilityLabel("Edit \(selection.count) \(selection.count == 1 ? "Book" : "Books")")
                     }
                 }
             }

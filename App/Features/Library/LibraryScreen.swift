@@ -142,22 +142,24 @@ private struct TitlesView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Menu("Sort and Filter", systemImage: "line.3.horizontal.decrease") {
-                    Picker("Sort", selection: $sort) {
-                        ForEach(LibrarySort.allCases) { Text($0.label).tag($0) }
+            if !isSelecting { // makes room for Select All
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu("Sort and Filter", systemImage: "line.3.horizontal.decrease") {
+                        Picker("Sort", selection: $sort) {
+                            ForEach(LibrarySort.allCases) { Text($0.label).tag($0) }
+                        }
+                        Picker("Show", selection: $filter) {
+                            ForEach(LibraryFilter.allCases) { Text($0.label).tag($0) }
+                        }
                     }
-                    Picker("Show", selection: $filter) {
-                        ForEach(LibraryFilter.allCases) { Text($0.label).tag($0) }
+                    .disabled(books.isEmpty)
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(isGrid ? "Show as List" : "Show as Grid", systemImage: isGrid ? "list.bullet" : "square.grid.2x2") {
+                        isGrid.toggle()
                     }
+                    .disabled(books.isEmpty)
                 }
-                .disabled(books.isEmpty)
-            }
-            ToolbarItem(placement: .topBarLeading) {
-                Button(isGrid ? "Show as List" : "Show as Grid", systemImage: isGrid ? "list.bullet" : "square.grid.2x2") {
-                    isGrid.toggle()
-                }
-                .disabled(books.isEmpty)
             }
         }
         .bulkSelection(isSelecting: $isSelecting, selection: $selection, shown: shown)
