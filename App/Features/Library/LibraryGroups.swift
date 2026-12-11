@@ -218,6 +218,8 @@ struct GroupBooksScreen: View {
     @Query private var books: [BookRecord]
     @Query private var collections: [CollectionRecord]
     @Query private var progressRecords: [ProgressRecord]
+    @State private var isSelecting = false
+    @State private var selection: Set<UUID> = []
 
     private var collection: CollectionRecord? {
         guard case let .collection(id) = group.kind else { return nil }
@@ -227,7 +229,7 @@ struct GroupBooksScreen: View {
     var body: some View {
         let progress = progressRecords.latestByBook
         let shown = books.books(in: group, collections: collections)
-        List {
+        List(selection: $selection) {
             ForEach(shown) { book in
                 NavigationLink(value: book) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -253,11 +255,7 @@ struct GroupBooksScreen: View {
                 }
             })
         }
-        .toolbar {
-            if collection != nil, !shown.isEmpty {
-                EditButton()
-            }
-        }
+        .bulkSelection(isSelecting: $isSelecting, selection: $selection, shown: shown)
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Theme.background)

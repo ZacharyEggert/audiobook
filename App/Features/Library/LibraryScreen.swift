@@ -74,6 +74,8 @@ private struct TitlesView: View {
     @AppStorage("library.sort") private var sort = LibrarySort.recent
     @AppStorage("library.filter") private var filter = LibraryFilter.all
     @AppStorage("library.grid") private var isGrid = false
+    @State private var isSelecting = false
+    @State private var selection: Set<UUID> = []
 
     var body: some View {
         let progress = progressRecords.latestByBook
@@ -98,17 +100,37 @@ private struct TitlesView: View {
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 16, alignment: .top)], spacing: 20) {
                         ForEach(shown) { book in
-                            NavigationLink(value: book) {
-                                BookCard(book: book, progress: BookProgress(book: book, record: progress[book.id]))
+                            let card = BookCard(book: book, progress: BookProgress(book: book, record: progress[book.id]))
+                            if isSelecting {
+                                let isSelected = selection.contains(book.id)
+                                Button {
+                                    if isSelected {
+                                        selection.remove(book.id)
+                                    } else {
+                                        selection.insert(book.id)
+                                    }
+                                } label: {
+                                    card.overlay(alignment: .topTrailing) {
+                                        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                                            .font(.title2)
+                                            .foregroundStyle(isSelected ? Theme.accent : .white)
+                                            .shadow(radius: 2)
+                                            .padding(8)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                            } else {
+                                NavigationLink(value: book) { card }
+                                    .buttonStyle(.plain)
+                                    .contextMenu { CollectionMenu(bookID: book.id) }
                             }
-                            .buttonStyle(.plain)
-                            .contextMenu { CollectionMenu(bookID: book.id) }
                         }
                     }
                     .padding()
                 }
             } else {
-                List(shown) { book in
+                List(shown, selection: $selection) { book in
                     NavigationLink(value: book) {
                         BookRow(book: book, progress: BookProgress(book: book, record: progress[book.id]))
                     }
@@ -138,6 +160,7 @@ private struct TitlesView: View {
                 .disabled(books.isEmpty)
             }
         }
+        .bulkSelection(isSelecting: $isSelecting, selection: $selection, shown: shown)
     }
 }
 

@@ -59,6 +59,48 @@ public extension BookRecord {
     }
 }
 
+/// Fields to set on many books at once. Nil leaves a field as each book has it.
+public struct BulkEdits: Equatable, Sendable {
+    public var authors: [String]?
+    public var narrators: [String]?
+    /// Empty clears the series.
+    public var series: String?
+    /// Number the books 1…n in the order given, when setting a series.
+    public var numbersSeries: Bool
+
+    public init(authors: [String]? = nil, narrators: [String]? = nil, series: String? = nil, numbersSeries: Bool = false) {
+        self.authors = authors
+        self.narrators = narrators
+        self.series = series
+        self.numbersSeries = numbersSeries
+    }
+}
+
+public extension [BookRecord] {
+    /// Sets `bulk`'s fields on every book, as overrides (see `BookRecord.apply`).
+    func apply(_ bulk: BulkEdits) {
+        for book in self {
+            var edits = book.edits
+            edits.authors = bulk.authors ?? edits.authors
+            edits.narrators = bulk.narrators ?? edits.narrators
+            edits.series = bulk.series ?? edits.series
+            book.apply(edits)
+        }
+        if bulk.numbersSeries, bulk.series?.trimmingCharacters(in: .whitespaces).isEmpty == false {
+            numberSeries()
+        }
+    }
+
+    /// Numbers the books 1…n in this order, as overrides, so a re-scan keeps the order.
+    func numberSeries() {
+        for (position, book) in enumerated() {
+            var edits = book.edits
+            edits.seriesIndex = Double(position + 1)
+            book.apply(edits)
+        }
+    }
+}
+
 public extension ModelContext {
     /// Makes `image` (JPEG or PNG) the book's cover. A new file name each time, so cached sizes rebuild.
     func setCover(_ image: Data, for book: BookRecord, files: LibraryFiles) throws {
