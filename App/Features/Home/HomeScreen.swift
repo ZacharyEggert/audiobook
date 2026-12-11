@@ -61,14 +61,18 @@ private struct ContinueListeningCard: View {
     let book: BookRecord
     let progress: BookProgress
     @Environment(PlayerController.self) private var player
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isCurrent: Bool {
         player.book?.id == book.id
     }
 
     var body: some View {
+        // Stacked at accessibility sizes, with room left for the play button, so nothing truncates or hides
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
         NavigationLink(value: book) {
-            HStack(spacing: 16) {
+            layout {
                 CoverView(bookID: book.id, coverRef: book.coverRef, title: book.displayTitle, size: .player)
                     .frame(width: 120)
                 VStack(alignment: .leading, spacing: 6) {
@@ -83,13 +87,15 @@ private struct ContinueListeningCard: View {
                         Text(author)
                             .font(.subheadline)
                             .foregroundStyle(Theme.textSecondary)
-                            .lineLimit(1)
+                            .lineLimit(isLarge ? nil : 1)
                     }
                     ProgressBar(fraction: progress.fraction)
                     Text(progress.summary)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Theme.textSecondary)
+                        .padding(.trailing, isLarge ? 72 : 0)
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
             .contentShape(.rect)

@@ -23,6 +23,18 @@ struct ContrastTests {
         }
     }
 
+    /// Increase Contrast swaps in darker (light) and brighter (dark) secondary text that reaches AAA (7:1).
+    @Test(arguments: [UIUserInterfaceStyle.light, .dark])
+    func `secondary text meets AAA with Increase Contrast`(style: UIUserInterfaceStyle) throws {
+        let traits = UITraitCollection { $0.userInterfaceStyle = style; $0.accessibilityContrast = .high }
+        for background in ["background", "surface", "surfaceSecondary"] {
+            let fg = try #require(UIColor(named: "textSecondary", in: .main, compatibleWith: traits))
+            let bg = try #require(UIColor(named: background, in: .main, compatibleWith: traits))
+            let ratio = Self.contrast(fg.resolvedColor(with: traits), bg.resolvedColor(with: traits))
+            #expect(ratio >= 7, "textSecondary on \(background) (\(style == .dark ? "dark" : "light")): \(ratio)")
+        }
+    }
+
     static func contrast(_ a: UIColor, _ b: UIColor) -> Double {
         let (l1, l2) = (luminance(a), luminance(b))
         return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)

@@ -12,7 +12,6 @@ struct BookDetailScreen: View {
     @Environment(LibraryHealth.self) private var health
     @Environment(\.dismiss) private var dismiss
     @Query private var progressRecords: [ProgressRecord]
-    @State private var isSummaryExpanded = false
     @State private var sheet: Sheet?
     @State private var isRepairing = false
     @State private var editError: String?
@@ -51,7 +50,7 @@ struct BookDetailScreen: View {
                     .padding(.horizontal)
                 }
                 if let summary = book.displaySummary, !summary.isEmpty {
-                    description(summary)
+                    SummaryText(summary: summary)
                 }
                 details
                 chapters
@@ -192,7 +191,9 @@ struct BookDetailScreen: View {
                 }
                 if progress.status != .notStarted {
                     HStack(spacing: 8) {
+                        // Hidden: the summary beside it says the same, and a 4 pt element fails the hit-area audit
                         ProgressBar(fraction: progress.fraction, isFinished: progress.status == .finished).frame(width: 120)
+                            .accessibilityHidden(true)
                         Text(progress.summary).font(.caption.monospacedDigit()).foregroundStyle(Theme.textSecondary)
                     }
                     .padding(.top, 4)
@@ -201,20 +202,6 @@ struct BookDetailScreen: View {
             .frame(maxWidth: .infinity)
             .padding(.horizontal)
         }
-    }
-
-    private func description(_ summary: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(summary)
-                .font(.body)
-                .foregroundStyle(Theme.textPrimary)
-                .lineLimit(isSummaryExpanded ? nil : 4)
-            Button(isSummaryExpanded ? "Less" : "More") {
-                withAnimation { isSummaryExpanded.toggle() }
-            }
-            .font(.subheadline.weight(.semibold))
-        }
-        .padding(.horizontal)
     }
 
     private var details: some View {
@@ -352,6 +339,31 @@ private struct DetailRow: View {
 }
 
 /// A section title above a card.
+/// The book's description, four lines until expanded.
+private struct SummaryText: View {
+    let summary: String
+    @State private var isExpanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(summary)
+                .font(.body)
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(isExpanded ? nil : 4)
+            Button {
+                withAnimation { isExpanded.toggle() }
+            } label: {
+                Text(isExpanded ? "Less" : "More")
+                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
+            }
+            .font(.subheadline.weight(.semibold))
+            .accessibilityLabel(isExpanded ? "Show less of the description" : "Show the whole description")
+        }
+        .padding(.horizontal)
+    }
+}
+
 struct SectionHeader: View {
     let title: String
 
