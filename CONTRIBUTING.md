@@ -70,3 +70,9 @@ Actions → **Release** → Run workflow on `master` (it doesn't re-run CI, sinc
 1. checks the version is `X.Y.Z` and greater than the last `v*` tag
 2. runs `fastlane release` in the `production` environment, which holds the secrets (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`, `MATCH_PASSWORD`, `MATCH_GIT_URL`, `MATCH_DEPLOY_KEY`)
 3. tags `v<version>` and creates a GitHub Release with the notes and the zipped dSYMs
+
+### Privacy
+
+`App/Resources/PrivacyInfo.xcprivacy` and `Widgets/PrivacyInfo.xcprivacy` declare no tracking and no collected data. The app's manifest lists the required-reason APIs it calls (`UserDefaults`, file timestamps, free disk space). Add a reason there when new code calls another API from [Apple's list](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).
+
+App Store Connect → App Privacy is answered once by hand: **Data Not Collected**.
