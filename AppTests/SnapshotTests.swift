@@ -14,7 +14,8 @@ import UIKit
 /// References are recorded on the CI simulator only, since rendering differs between Xcode versions: run the CI
 /// workflow with `record`, or let a PR run record missing ones, then commit the `__Snapshots__` artifact.
 /// Off unless `SNAPSHOT_TESTS` is set (CI sets it), so a local run on another Xcode doesn't fail.
-@MainActor @Suite(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_TESTS"] != nil))
+/// Serialized: every test draws in the host app's one key window, and parallel tests shifted each other's layout.
+@MainActor @Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_TESTS"] != nil))
 struct SnapshotTests {
     enum Variant: String, CaseIterable {
         case light, dark, lightAX3, darkAX3, increaseContrast
