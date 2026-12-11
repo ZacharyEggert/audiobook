@@ -9,6 +9,7 @@ struct EarReaderApp: App {
     @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
     @State private var imports: ImportCoordinator
+    @State private var health: LibraryHealth
     @State private var player: PlayerController
     @State private var nowPlaying: NowPlaying
     @State private var audioSession: AudioSession
@@ -25,10 +26,9 @@ struct EarReaderApp: App {
             fatalError("Couldn't open the library store: \(error)")
         }
         _imports = State(initialValue: ImportCoordinator(container: container))
+        _health = State(initialValue: LibraryHealth(container: container))
         let player = PlayerController(makeEngine: { AVPlayerEngine() })
-        PlayerSettings.apply(to: player)
-        player.savedRate = { PlayerSettings.speed(for: $0) }
-        player.onRateChange = { PlayerSettings.setSpeed($1, for: $0) }
+        PlayerSettings.apply(to: player) // also wires per-book speeds
         let context = container.mainContext
         player.onBookFinished = { id in
             PlaybackProgress.save(bookID: id, position: player.duration, finished: true, in: context)
@@ -73,6 +73,7 @@ struct EarReaderApp: App {
             RootTabView()
                 .tint(Theme.primary)
                 .environment(imports)
+                .environment(health)
                 .environment(player)
                 .onOpenURL { imports.open($0) }
                 .task {
@@ -82,6 +83,7 @@ struct EarReaderApp: App {
                             + "Free up iCloud storage, then reopen Ear Reader to try again."
                     }
                     await Self.restoreLastBook(player, container: container)
+                    await health.check()
                 }
                 .alert("Not in iCloud", isPresented: Binding { libraryError != nil } set: { _ in libraryError = nil }) {
                     Button("OK", role: .cancel) {}

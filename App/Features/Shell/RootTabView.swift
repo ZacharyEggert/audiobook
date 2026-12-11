@@ -80,6 +80,7 @@ private extension View {
     RootTabView()
         .tint(Theme.primary)
         .environment(ImportCoordinator(container: container))
+        .environment(LibraryHealth(container: container))
         .environment(PlayerController.preview())
         .modelContainer(container)
 }

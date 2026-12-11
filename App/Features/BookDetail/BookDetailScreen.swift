@@ -2,14 +2,27 @@ import Library
 import Playback
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Cover extended behind the toolbar, metadata, description, chapters and files, with a floating Play button (PLAN §6).
 struct BookDetailScreen: View {
     let book: BookRecord
     @Environment(PlayerController.self) private var player
     @Environment(\.modelContext) private var context
+    @Environment(LibraryHealth.self) private var health
+    @Environment(\.dismiss) private var dismiss
     @Query private var progressRecords: [ProgressRecord]
     @State private var isSummaryExpanded = false
+    @State private var sheet: Sheet?
+    @State private var isRepairing = false
+    @State private var editError: String?
+
+    private enum Sheet: Identifiable {
+        case details, files, merge
+        var id: Self {
+            self
+        }
+    }
 
     init(book: BookRecord) {
         self.book = book
@@ -25,6 +38,9 @@ struct BookDetailScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 header
+                if let missing = health.missing[book.id] {
+                    missingBanner(count: missing.count)
+                }
                 if book.needsReview {
                     Label(
                         "These files had different album or artist tags, so they may not all belong to this book.",
@@ -48,7 +64,13 @@ struct BookDetailScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Menu("Progress", systemImage: "ellipsis.circle") {
+                Menu("More", systemImage: "ellipsis.circle") {
+                    Section {
+                        Button("Edit Details", systemImage: "pencil") { sheet = .details }
+                        Button("Edit Files", systemImage: "list.number") { sheet = .files }
+                        Button("Merge With Other Books", systemImage: "arrow.triangle.merge") { sheet = .merge }
+                        CollectionMenu(bookID: book.id)
+                    }
                     if progress.status == .finished {
                         Button("Mark as Unfinished", systemImage: "arrow.uturn.backward") { setFinished(false) }
                     } else {
@@ -59,6 +81,38 @@ struct BookDetailScreen: View {
                     }
                 }
             }
+        }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .details: MetadataEditor(book: book)
+            case .files: FilesEditor(book: book) { await restructure([book], reloading: book, $0) }
+            case .merge: MergeSheet(book: book) { others, primary in
+                    await restructure(others + [primary], reloading: primary) {
+                        try context.mergeBooks(others, into: primary, files: LibraryFiles())
+                        return nil
+                    }
+                    if primary.id != book.id {
+                        dismiss() // this book is gone
+                    }
+                }
+            }
+        }
+        .fileImporter(isPresented: $isRepairing, allowedContentTypes: [.audio, .folder], allowsMultipleSelection: true) { result in
+            guard case let .success(urls) = result else { return }
+            Task {
+                do {
+                    if try await !health.repair(bookID: book.id, with: urls) {
+                        editError = "Some files are still missing. Pick files or a folder with the same file names."
+                    }
+                } catch {
+                    editError = error.localizedDescription
+                }
+            }
+        }
+        .alert("Couldn't Change the Book", isPresented: Binding { editError != nil } set: { _ in editError = nil }) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(editError ?? "")
         }
         .overlay(alignment: .bottom) {
             Button(action: play) {
@@ -215,6 +269,54 @@ struct BookDetailScreen: View {
         } header: {
             SectionHeader("\(files.count) \(files.count == 1 ? "File" : "Files")")
         }
+    }
+}
+
+private extension BookDetailScreen {
+    /// Runs a change to `books`' files, positions or bookmarks. If one is loaded, it's saved and paused first, then
+    /// `target` (or the book `change` returns) is loaded where its saved position now is, so the player follows the audio.
+    func restructure(
+        _ books: [BookRecord], reloading target: BookRecord, _ change: () throws -> BookRecord?,
+    ) async {
+        var target = target
+        let ids = Set(books.map(\.id))
+        let wasLoaded = player.book.map { ids.contains($0.id) } ?? false
+        let wasPlaying = wasLoaded && player.isPlaying
+        if wasLoaded {
+            player.saveNow()
+            player.pause()
+        }
+        do {
+            target = try change() ?? target
+        } catch {
+            context.rollback()
+            editError = error.localizedDescription
+        }
+        await health.check()
+        guard wasLoaded else { return }
+        await player.load(target, at: PlaybackProgress.position(of: target.id, in: context))
+        if wasPlaying {
+            player.play()
+        }
+    }
+
+    func missingBanner(count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(
+                "\(count) of this book's audio \(count == 1 ? "file is" : "files are") missing.",
+                systemImage: "exclamationmark.triangle.fill",
+            )
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.textPrimary)
+            Text("Pick the files, or the folder they're in, to put them back.")
+                .font(.footnote)
+                .foregroundStyle(Theme.textSecondary)
+            Button("Re-import Files") { isRepairing = true }
+                .buttonStyle(.glass)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .card()
     }
 }
 

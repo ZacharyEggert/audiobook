@@ -102,6 +102,7 @@ private struct TitlesView: View {
                                 BookCard(book: book, progress: BookProgress(book: book, record: progress[book.id]))
                             }
                             .buttonStyle(.plain)
+                            .contextMenu { CollectionMenu(bookID: book.id) }
                         }
                     }
                     .padding()
@@ -111,6 +112,7 @@ private struct TitlesView: View {
                     NavigationLink(value: book) {
                         BookRow(book: book, progress: BookProgress(book: book, record: progress[book.id]))
                     }
+                    .contextMenu { CollectionMenu(bookID: book.id) }
                     .listRowBackground(Theme.background)
                 }
                 .listStyle(.plain)
@@ -150,5 +152,6 @@ extension [ProgressRecord] {
     let container = try! LibraryStore.makeContainer(directory: nil) // swiftlint:disable:this force_try
     LibraryScreen()
         .environment(ImportCoordinator(container: container))
+        .environment(LibraryHealth(container: container))
         .modelContainer(container)
 }

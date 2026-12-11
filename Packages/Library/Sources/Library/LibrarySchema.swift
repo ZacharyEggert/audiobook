@@ -1,5 +1,6 @@
 import AudiobookCore
 import Foundation
+import MediaParsing
 import SwiftData
 
 /// Version 1 of the library store. To change a model, copy it into a new schema version, point the typealiases there,
@@ -276,6 +277,30 @@ public enum LibraryStore {
     }
 }
 
+extension BookRecord {
+    /// The files' fields from their tags, in play order (PLAN §3.3), at import and re-scan. Overrides are untouched.
+    /// One file's title falls back to its track title; a folder's to the current title (the folder name at import).
+    func setTags(from tags: [ProbeResult]) {
+        func tag<Value>(_ key: KeyPath<ProbeResult, Value?>) -> Value? {
+            tags.lazy.compactMap { $0[keyPath: key] }.first
+        }
+        func update<Value: Equatable>(_ key: ReferenceWritableKeyPath<BookRecord, Value>, _ value: Value) {
+            if self[keyPath: key] != value { // unchanged fields stay clean, so a re-scan doesn't sync every book
+                self[keyPath: key] = value
+            }
+        }
+        update(\.title, (tags.count == 1 ? tag(\.title) : tag(\.album)) ?? title)
+        update(\.authors, tag(\.author).map { [$0] } ?? [])
+        update(\.narrators, tag(\.narrator).map { [$0] } ?? [])
+        update(\.series, tag(\.series))
+        update(\.seriesIndex, tag(\.seriesIndex))
+        update(\.summary, tag(\.description))
+        update(\.year, tag(\.year))
+        update(\.genre, tag(\.genre))
+        update(\.publisher, tag(\.publisher))
+    }
+}
+
 public extension BookRecord {
     var orderedFiles: [FileRecord] {
         (files ?? []).sorted { $0.index < $1.index }
@@ -298,8 +323,9 @@ public extension BookRecord {
         override?.narrators ?? narrators
     }
 
+    /// Nil when the user cleared it.
     var displaySeries: String? {
-        override?.series ?? series
+        (override?.series ?? series).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     var displaySeriesIndex: Double? {
@@ -307,7 +333,7 @@ public extension BookRecord {
     }
 
     var displaySummary: String? {
-        override?.summary ?? summary
+        (override?.summary ?? summary).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// The book with the user's overrides applied, for playback.

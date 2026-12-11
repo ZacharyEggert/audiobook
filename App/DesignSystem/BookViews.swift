@@ -27,6 +27,7 @@ struct ProgressBar: View {
 struct BookRow: View {
     let book: BookRecord
     let progress: BookProgress
+    @Environment(LibraryHealth.self) private var health: LibraryHealth?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -49,6 +50,11 @@ struct BookRow: View {
                         .foregroundStyle(Theme.textSecondary)
                         .lineLimit(1)
                 }
+                if health?.missing[book.id] != nil {
+                    Label("Audio missing", systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.textSecondary)
+                }
                 HStack(spacing: 8) {
                     if progress.status == .inProgress {
                         ProgressBar(fraction: progress.fraction).frame(maxWidth: 80)
@@ -68,6 +74,7 @@ struct BookRow: View {
 struct BookCard: View {
     let book: BookRecord
     let progress: BookProgress
+    @Environment(LibraryHealth.self) private var health: LibraryHealth?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -84,6 +91,11 @@ struct BookCard: View {
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
+            }
+            if health?.missing[book.id] != nil {
+                Label("Audio missing", systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.textSecondary)
             }
         }
         .accessibilityElement(children: .combine)

@@ -29,6 +29,8 @@ enum PlayerSettings {
             endHour: defaults.object(forKey: nightEndKey) as? Int ?? 6,
             minutes: defaults.object(forKey: nightMinutesKey) as? Int ?? 30,
         ) : nil
+        player.savedRate = { Self.speed(for: $0) }
+        player.onRateChange = { Self.setSpeed($1, for: $0) }
     }
 
     // ponytail: per-book speed in UserDefaults doesn't sync; move onto ProgressRecord (schema V2) when M6 syncs the library

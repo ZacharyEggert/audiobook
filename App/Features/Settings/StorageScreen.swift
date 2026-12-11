@@ -5,6 +5,8 @@ import SwiftUI
 
 struct SettingsScreen: View {
     @Environment(PlayerController.self) private var player
+    @Environment(LibraryHealth.self) private var health
+    @State private var scanResult: String?
     @AppStorage(PlayerSettings.skipBackKey) private var skipBack = 15
     @AppStorage(PlayerSettings.skipForwardKey) private var skipForward = 30
     @AppStorage(PlayerSettings.defaultSpeedKey) private var defaultSpeed: Double = 1
@@ -56,11 +58,33 @@ struct SettingsScreen: View {
                 } footer: {
                     Text("Starts a sleep timer when you press play during these hours. Shake your phone to add time.")
                 }
-                NavigationLink {
-                    StorageScreen()
-                } label: {
-                    Label("Storage", systemImage: "internaldrive")
+                Section {
+                    NavigationLink {
+                        StorageScreen()
+                    } label: {
+                        Label("Storage", systemImage: "internaldrive")
+                    }
+                    Button(action: scan) {
+                        LabeledContent {
+                            if health.isScanning {
+                                ProgressView()
+                            }
+                        } label: {
+                            Label("Check Library", systemImage: "arrow.clockwise")
+                        }
+                    }
+                    .disabled(health.isScanning)
+                } footer: {
+                    Text(
+                        "Check Library reads every downloaded book again and finds audio removed outside Ear Reader. "
+                            + "Your edits are kept.",
+                    )
                 }
+            }
+            .alert("Library Checked", isPresented: Binding { scanResult != nil } set: { _ in scanResult = nil }) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(scanResult ?? "")
             }
             .navigationTitle("Settings")
             .onChange(of: [
@@ -74,6 +98,24 @@ struct SettingsScreen: View {
 }
 
 private extension SettingsScreen {
+    func scan() {
+        Task {
+            do {
+                let report = try await health.scan()
+                var lines: [String] = []
+                if case let missing = report.missing.count, missing > 0 {
+                    lines.append("Books missing audio: \(missing). Open one to re-import its files.")
+                }
+                if case let updated = report.updatedBookIDs.count, updated > 0 {
+                    lines.append("Books updated from changed files: \(updated).")
+                }
+                scanResult = lines.isEmpty ? "Everything is in order." : lines.joined(separator: "\n")
+            } catch {
+                scanResult = error.localizedDescription
+            }
+        }
+    }
+
     static func hour(_ hour: Int) -> String {
         Calendar.current.date(from: DateComponents(hour: hour))?.formatted(date: .omitted, time: .shortened) ?? "\(hour):00"
     }
