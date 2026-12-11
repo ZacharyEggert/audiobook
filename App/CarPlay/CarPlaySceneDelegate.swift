@@ -13,8 +13,8 @@ enum AppServices {
 /// Connects only once the `com.apple.developer.carplay-audio` entitlement is in `project.yml` (6.1).
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPTabBarTemplateDelegate {
     private var interface: CPInterfaceController?
-    private let continueTab = CPListTemplate(title: "Continue", sections: [])
-    private let libraryTab = CPListTemplate(title: "Library", sections: [])
+    private let continueTab = CPListTemplate(title: String(localized: "Continue"), sections: [])
+    private let libraryTab = CPListTemplate(title: String(localized: "Library"), sections: [])
 
     func templateApplicationScene(_: CPTemplateApplicationScene, didConnect interface: CPInterfaceController) {
         self.interface = interface
@@ -25,7 +25,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         interface.setRootTemplate(tabs, animated: false, completion: nil)
         let nowPlaying = CPNowPlayingTemplate.shared
         nowPlaying.isUpNextButtonEnabled = true
-        nowPlaying.upNextTitle = "Chapters"
+        nowPlaying.upNextTitle = String(localized: "Chapters")
         nowPlaying.updateNowPlayingButtons([CPNowPlayingPlaybackRateButton { [weak self] _ in self?.cycleRate() }])
         nowPlaying.add(self)
         reload()

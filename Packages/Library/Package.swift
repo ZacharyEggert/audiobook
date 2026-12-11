@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Library",
+    defaultLocalization: "en",
     platforms: [.iOS(.v26), .macOS(.v26)],
     products: [.library(name: "Library", targets: ["Library"])],
     dependencies: [

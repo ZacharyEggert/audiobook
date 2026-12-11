@@ -9,10 +9,10 @@ public enum UnsupportedFormat: Error, Equatable, Sendable {
 
     public var reason: String {
         switch self {
-        case .audible: "Audible AAX and AAXC files are DRM-protected. Ear Reader plays DRM-free audiobooks only."
-        case .oggVorbis: "Ogg Vorbis files aren't supported yet."
-        case .opus: "Opus files aren't supported yet."
-        case .wma: "Windows Media Audio (WMA) files aren't supported."
+        case .audible: String(localized: "Audible AAX and AAXC files are DRM-protected. Ear Reader plays DRM-free audiobooks only.")
+        case .oggVorbis: String(localized: "Ogg Vorbis files aren't supported yet.")
+        case .opus: String(localized: "Opus files aren't supported yet.")
+        case .wma: String(localized: "Windows Media Audio (WMA) files aren't supported.")
         }
     }
 

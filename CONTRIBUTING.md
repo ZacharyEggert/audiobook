@@ -48,6 +48,15 @@ Launching with `-UITestSeedLibrary` (Debug builds) replaces the library with ten
 
 `Tests/Fixtures` holds small audio files for parser and import tests, and they are committed. `scripts/make-fixtures.sh` builds them with ffmpeg and Python 3. It deletes the folder and writes it again with the same bytes each time. To add or change a fixture, edit its recipe in the script and rerun it. Don't edit the files by hand. The script fails if the total goes over 2 MB.
 
+## Strings
+
+User-facing text lives in String Catalogs: `App/Resources/Localizable.xcstrings`, plus `Widgets/Localizable.xcstrings` for the widget. English only for now.
+
+- SwiftUI literals (`Text("…")`, `Button("…")`) are localized already. Text that passes through a `String` needs `String(localized: "…")`, packages included. Package strings are looked up in the app's catalog.
+- Counts are one key with plural variations in the catalog (`"\(count) Books"`), never `count == 1 ? "Book" : "Books"`.
+- After adding or changing strings, run `scripts/sync-strings.sh` and commit the catalogs. It builds the app and merges the packages' strings, which Xcode's own sync misses.
+- To spot hard-coded text, run with `-NSAccentuateLocalizedStrings YES`: localized text shows accents, hard-coded text doesn't.
+
 ## Lint
 
 ```sh

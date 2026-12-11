@@ -283,7 +283,7 @@ public extension ModelContext {
 /// A split needs at least one file to move and one to stay.
 public struct SplitError: LocalizedError {
     public var errorDescription: String? {
-        "Choose some, but not all, of the book's files to split off."
+        String(localized: "Choose some, but not all, of the book's files to split off.")
     }
 }
 

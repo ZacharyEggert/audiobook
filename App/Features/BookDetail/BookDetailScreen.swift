@@ -101,7 +101,7 @@ struct BookDetailScreen: View {
             Task {
                 do {
                     if try await !health.repair(bookID: book.id, with: urls) {
-                        editError = "Some files are still missing. Pick files or a folder with the same file names."
+                        editError = String(localized: "Some files are still missing. Pick files or a folder with the same file names.")
                     }
                 } catch {
                     editError = error.localizedDescription
@@ -130,11 +130,13 @@ struct BookDetailScreen: View {
     }
 
     private var playLabel: String {
-        if isCurrent {
-            player.isPlaying ? "Pause" : "Resume"
-        } else {
-            progress.status == .notStarted ? "Play" : "Resume"
+        if isCurrent, player.isPlaying {
+            return String(localized: "Pause")
         }
+        if !isCurrent, progress.status == .notStarted {
+            return String(localized: "Play")
+        }
+        return String(localized: "Resume")
     }
 
     /// Toggles the loaded book; otherwise loads this one where it was left (from the start once finished) and plays.
@@ -208,20 +210,20 @@ struct BookDetailScreen: View {
         Section {
             VStack(spacing: 0) {
                 if let series = book.displaySeries {
-                    let index = book.displaySeriesIndex.map { ", Book \($0.formatted())" } ?? ""
-                    DetailRow(label: "Series", value: series + index)
+                    let index = book.displaySeriesIndex.map { String(localized: ", Book \($0.formatted())") } ?? ""
+                    DetailRow(label: String(localized: "Series"), value: series + index)
                 }
-                DetailRow(label: "Length", value: BookProgress.format(book.duration))
+                DetailRow(label: String(localized: "Length"), value: BookProgress.format(book.duration))
                 if let year = book.year {
-                    DetailRow(label: "Year", value: String(year))
+                    DetailRow(label: String(localized: "Year"), value: String(year))
                 }
                 if let genre = book.genre {
-                    DetailRow(label: "Genre", value: genre)
+                    DetailRow(label: String(localized: "Genre"), value: genre)
                 }
                 if let publisher = book.publisher {
-                    DetailRow(label: "Publisher", value: publisher)
+                    DetailRow(label: String(localized: "Publisher"), value: publisher)
                 }
-                DetailRow(label: "Added", value: book.dateAdded.formatted(date: .abbreviated, time: .omitted))
+                DetailRow(label: String(localized: "Added"), value: book.dateAdded.formatted(date: .abbreviated, time: .omitted))
             }
             .card()
         } header: {
@@ -240,7 +242,7 @@ struct BookDetailScreen: View {
             }
             .card()
         } header: {
-            SectionHeader("\(chapters.count) \(chapters.count == 1 ? "Chapter" : "Chapters")")
+            SectionHeader("\(chapters.count) Chapters")
         }
     }
 
@@ -254,7 +256,7 @@ struct BookDetailScreen: View {
             }
             .card()
         } header: {
-            SectionHeader("\(files.count) \(files.count == 1 ? "File" : "Files")")
+            SectionHeader("\(files.count) Files")
         }
     }
 }
@@ -290,7 +292,7 @@ private extension BookDetailScreen {
     func missingBanner(count: Int) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(
-                "\(count) of this book's audio \(count == 1 ? "file is" : "files are") missing.",
+                "\(count) of this book's audio files are missing.",
                 systemImage: "exclamationmark.triangle.fill",
             )
             .font(.subheadline.weight(.semibold))
@@ -365,9 +367,9 @@ private struct SummaryText: View {
 }
 
 struct SectionHeader: View {
-    let title: String
+    let title: LocalizedStringKey
 
-    init(_ title: String) {
+    init(_ title: LocalizedStringKey) {
         self.title = title
     }
 

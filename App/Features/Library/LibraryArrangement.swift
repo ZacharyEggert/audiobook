@@ -10,11 +10,11 @@ enum LibrarySort: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .recent: "Recently Played"
-        case .title: "Title"
-        case .author: "Author"
-        case .progress: "Progress"
-        case .dateAdded: "Date Added"
+        case .recent: String(localized: "Recently Played")
+        case .title: String(localized: "Title")
+        case .author: String(localized: "Author")
+        case .progress: String(localized: "Progress")
+        case .dateAdded: String(localized: "Date Added")
         }
     }
 }
@@ -28,10 +28,20 @@ enum LibraryFilter: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .all: "All"
-        case .notStarted: "Not Started"
-        case .inProgress: "In Progress"
-        case .finished: "Finished"
+        case .all: String(localized: "All")
+        case .notStarted: String(localized: "Not Started")
+        case .inProgress: String(localized: "In Progress")
+        case .finished: String(localized: "Finished")
+        }
+    }
+
+    /// Shown when the filter leaves nothing.
+    var emptyTitle: String {
+        switch self {
+        case .all: String(localized: "No Books")
+        case .notStarted: String(localized: "No Unstarted Books")
+        case .inProgress: String(localized: "No Books in Progress")
+        case .finished: String(localized: "No Finished Books")
         }
     }
 }
@@ -71,8 +81,8 @@ struct BookProgress {
     /// "3h 12m left", "Finished", or the whole length when not started.
     var summary: String {
         switch status {
-        case .finished: "Finished"
-        case .inProgress: "\(Self.format(timeLeft)) left"
+        case .finished: String(localized: "Finished")
+        case .inProgress: String(localized: "\(Self.format(timeLeft)) left")
         case .notStarted: Self.format(duration)
         }
     }

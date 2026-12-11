@@ -130,7 +130,7 @@ private struct ContinueListeningCard: View {
 }
 
 private struct HomeRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let books: [BookRecord]
     let progress: [UUID: ProgressRecord]
 

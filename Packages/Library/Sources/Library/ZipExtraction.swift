@@ -9,7 +9,7 @@ enum ZipExtraction {
 
         var errorDescription: String? {
             switch self {
-            case .unsafeEntry: "This archive has files that would land outside it, so it wasn't opened."
+            case .unsafeEntry: String(localized: "This archive has files that would land outside it, so it wasn't opened.")
             }
         }
     }
@@ -62,7 +62,10 @@ extension LibraryImporter {
             } catch let failure as ZipExtraction.Failure {
                 failures.append(ImportFailure(path: item.lastPathComponent, reason: failure.localizedDescription))
             } catch {
-                failures.append(ImportFailure(path: item.lastPathComponent, reason: "The archive is damaged or isn't a zip file."))
+                failures.append(ImportFailure(
+                    path: item.lastPathComponent,
+                    reason: String(localized: "The archive is damaged or isn't a zip file."),
+                ))
             }
             return nil
         }

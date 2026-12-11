@@ -146,7 +146,7 @@ private struct ScrubberBar: View {
                 HStack {
                     Text(BookProgress.clock(span.elapsed(at: global)))
                     Spacer()
-                    Text("\(left) left in \(mode.rawValue)")
+                    Text(mode == .chapter ? "\(left) left in chapter" : "\(left) left in book")
                     Spacer()
                     Text("-\(BookProgress.clock(span.remaining(at: global)))")
                 }
@@ -156,9 +156,9 @@ private struct ScrubberBar: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Time left in \(mode.rawValue)")
+            .accessibilityLabel(mode == .chapter ? "Time left in chapter" : "Time left in book")
             .accessibilityValue(left)
-            .accessibilityHint("Switches the scrubber to the \(mode.toggled.rawValue)")
+            .accessibilityHint(mode == .chapter ? "Switches the scrubber to the whole book" : "Switches the scrubber to the chapter")
         }
     }
 }
@@ -178,9 +178,9 @@ struct TransportCluster: View {
                     chapterButton("Previous Chapter", systemImage: "backward.end.fill") {
                         await player.previousChapter()
                     }
-                    skip(by: -player.skipBackInterval, symbol: "gobackward", label: "Skip back")
+                    skip(by: -player.skipBackInterval, symbol: "gobackward", forward: false)
                     GlassPlayButton()
-                    skip(by: player.skipForwardInterval, symbol: "goforward", label: "Skip forward")
+                    skip(by: player.skipForwardInterval, symbol: "goforward", forward: true)
                     chapterButton("Next Chapter", systemImage: "forward.end.fill") {
                         await player.nextChapter()
                     }
@@ -243,9 +243,12 @@ struct TransportCluster: View {
         }
     }
 
-    private func skip(by seconds: TimeInterval, symbol: String, label: String) -> some View {
+    private func skip(by seconds: TimeInterval, symbol: String, forward: Bool) -> some View {
         let interval = Int(abs(seconds))
-        return Button("\(label) \(interval) seconds", systemImage: "\(symbol).\(interval)") {
+        return Button(
+            forward ? "Skip forward \(interval) seconds" : "Skip back \(interval) seconds",
+            systemImage: "\(symbol).\(interval)",
+        ) {
             skips += 1
             Task { await player.skip(by: seconds) }
         }

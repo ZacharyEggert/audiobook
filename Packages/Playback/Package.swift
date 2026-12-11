@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Playback",
+    defaultLocalization: "en",
     platforms: [.iOS(.v26), .macOS(.v26)],
     products: [.library(name: "Playback", targets: ["Playback"])],
     dependencies: [.package(path: "../AudiobookCore")],

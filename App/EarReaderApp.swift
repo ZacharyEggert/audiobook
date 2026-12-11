@@ -76,8 +76,10 @@ struct EarReaderApp: App {
                 .task {
                     let stuck = await LibraryLocation.migrated.value.count
                     if stuck > 0 {
-                        libraryError = "iCloud couldn't take \(stuck) of your books, so they stay on this device. "
-                            + "Free up iCloud storage, then reopen Ear Reader to try again."
+                        libraryError = String(localized: """
+                        iCloud couldn't take \(stuck) of your books, so they stay on this device. \
+                        Free up iCloud storage, then reopen Ear Reader to try again.
+                        """)
                     }
                     #if DEBUG
                         if Self.isDemo {

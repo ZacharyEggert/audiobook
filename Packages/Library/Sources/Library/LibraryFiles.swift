@@ -117,7 +117,7 @@ public struct LibraryFiles: Sendable {
 /// Removing a download that iCloud doesn't have yet would lose the book.
 public struct NotInICloudError: LocalizedError {
     public var errorDescription: String? {
-        "This book hasn't finished uploading to iCloud, so removing the download would lose it. Try again later."
+        String(localized: "This book hasn't finished uploading to iCloud, so removing the download would lose it. Try again later.")
     }
 }
 

@@ -1,0 +1,1183 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@" : {
+
+    },
+    "%@ left" : {
+
+    },
+    "%@ left in book" : {
+
+    },
+    "%@ left in chapter" : {
+
+    },
+    "%@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "%@ times" : {
+
+    },
+    "%@×" : {
+
+    },
+    "%lld Books" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Book"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Books"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Chapters" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Chapter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Chapters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Files" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld File"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld books" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld book"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld books"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld files · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@files@ · %@"
+          },
+          "substitutions" : {
+            "files" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg file"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg files"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of this book's audio files are missing." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld of this book's audio files is missing."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld of this book's audio files are missing."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld seconds" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seconds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    ", Book %@" : {
+
+    },
+    "-%@" : {
+
+    },
+    "Add %lld Minutes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld Minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld Minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add Bookmark" : {
+
+    },
+    "Add Your First Audiobook" : {
+
+    },
+    "Add one from the player." : {
+
+    },
+    "Add to Collection" : {
+
+    },
+    "Added" : {
+
+    },
+    "AirPlay" : {
+
+    },
+    "All" : {
+
+    },
+    "Audible AAX and AAXC files are DRM-protected. Ear Reader plays DRM-free audiobooks only." : {
+
+    },
+    "Audible AAX and other DRM-protected files can't be played. Ogg and Opus aren't supported yet." : {
+
+    },
+    "Audio missing" : {
+
+    },
+    "Audiobook" : {
+
+    },
+    "Audiobooks" : {
+
+    },
+    "Author" : {
+
+    },
+    "Authors" : {
+
+    },
+    "Auto-Play Next in Series" : {
+
+    },
+    "Book" : {
+
+    },
+    "Book %@" : {
+
+    },
+    "Book %lld" : {
+
+    },
+    "Book position" : {
+
+    },
+    "Bookmark" : {
+
+    },
+    "Bookmark Note" : {
+
+    },
+    "Bookmark on Previous Track" : {
+
+    },
+    "Bookmarks" : {
+
+    },
+    "Books" : {
+
+    },
+    "Books missing audio: %lld. Open one to re-import its files." : {
+
+    },
+    "Books tagged with a series will appear here." : {
+
+    },
+    "Books updated from changed files: %lld." : {
+
+    },
+    "Can't play this file" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Cancel Timer" : {
+
+    },
+    "Change Authors" : {
+
+    },
+    "Change Narrators" : {
+
+    },
+    "Change Series" : {
+
+    },
+    "Chapter position" : {
+
+    },
+    "Chapters" : {
+
+    },
+    "Chapters come from the files themselves or a CUE sheet." : {
+
+    },
+    "Check Library" : {
+
+    },
+    "Choose from Files" : {
+
+    },
+    "Choose from Photos" : {
+
+    },
+    "Choose some, but not all, of the book's files to split off." : {
+
+    },
+    "Close" : {
+
+    },
+    "Collections" : {
+
+    },
+    "Collections you make will appear here." : {
+
+    },
+    "Connect to a Mac, open your iPhone in Finder, then drag books onto Ear Reader under Files." : {
+
+    },
+    "Continue" : {
+
+    },
+    "Continue Listening" : {
+
+    },
+    "Copying files" : {
+
+    },
+    "Couldn't Change the Book" : {
+
+    },
+    "Couldn't Free Space" : {
+
+    },
+    "Couldn't Import %lld Files" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Couldn't Import %lld File"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Couldn't Import %lld Files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Couldn't Save" : {
+
+    },
+    "Couldn't tell how long this file is." : {
+
+    },
+    "Cover" : {
+
+    },
+    "Create" : {
+
+    },
+    "Custom" : {
+
+    },
+    "Daily" : {
+
+    },
+    "Date" : {
+
+    },
+    "Date Added" : {
+
+    },
+    "Default Speed %@×" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete %@?" : {
+
+    },
+    "Delete Book" : {
+
+    },
+    "Description" : {
+
+    },
+    "Deselect All" : {
+
+    },
+    "Details" : {
+
+    },
+    "Done" : {
+
+    },
+    "Download" : {
+
+    },
+    "Downloading %@. Try again in a moment." : {
+
+    },
+    "Downloading…" : {
+
+    },
+    "Drag books into reading order. Saving numbers them from 1." : {
+
+    },
+    "Drag to change the order. Select files to split them off into a new book." : {
+
+    },
+    "Ear Reader plays DRM-free audiobooks you own. Books are copied into your library." : {
+
+    },
+    "Edit" : {
+
+    },
+    "Edit %lld Books" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Edit %lld Book"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Edit %lld Books"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Edit (%lld)" : {
+
+    },
+    "Edit Books" : {
+
+    },
+    "Edit Details" : {
+
+    },
+    "Edit Files" : {
+
+    },
+    "End of Chapter" : {
+
+    },
+    "Everything is in order." : {
+
+    },
+    "Faster" : {
+
+    },
+    "Files" : {
+
+    },
+    "Find books by title, author, narrator, series or chapter." : {
+
+    },
+    "Finder" : {
+
+    },
+    "Finished" : {
+
+    },
+    "Finished Recently" : {
+
+    },
+    "Free on This Device" : {
+
+    },
+    "From" : {
+
+    },
+    "Genre" : {
+
+    },
+    "Home" : {
+
+    },
+    "Hours" : {
+
+    },
+    "Import" : {
+
+    },
+    "Import Failed" : {
+
+    },
+    "Import Results" : {
+
+    },
+    "Import audiobooks to see them here." : {
+
+    },
+    "Import from Files" : {
+
+    },
+    "Imported %lld Books" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Imported %lld Book"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Imported %lld Books"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Importing" : {
+
+    },
+    "In Progress" : {
+
+    },
+    "In another app, share an audiobook and choose Ear Reader. AirDropped files work the same way." : {
+
+    },
+    "Jumps back by your skip-back interval." : {
+
+    },
+    "Keep Details From" : {
+
+    },
+    "Length" : {
+
+    },
+    "Less" : {
+
+    },
+    "Library" : {
+
+    },
+    "Library Checked" : {
+
+    },
+    "Library View" : {
+
+    },
+    "M4B, M4A, AAC, MP3, FLAC, WAV, AIFF and CAF, as single files, folders of tracks or ZIP archives." : {
+
+    },
+    "Mark as Finished" : {
+
+    },
+    "Mark as Unfinished" : {
+
+    },
+    "Merge" : {
+
+    },
+    "Merge Books" : {
+
+    },
+    "Merge With" : {
+
+    },
+    "Merge With Other Books" : {
+
+    },
+    "Minutes" : {
+
+    },
+    "More" : {
+
+    },
+    "Name" : {
+
+    },
+    "Narrated by %@" : {
+
+    },
+    "Narrators" : {
+
+    },
+    "Needs Review" : {
+
+    },
+    "New Collection" : {
+
+    },
+    "Next Chapter" : {
+
+    },
+    "Next in Series" : {
+
+    },
+    "Night Timer" : {
+
+    },
+    "No Authors" : {
+
+    },
+    "No Bookmarks" : {
+
+    },
+    "No Books" : {
+
+    },
+    "No Books in Progress" : {
+
+    },
+    "No Collections" : {
+
+    },
+    "No Finished Books" : {
+
+    },
+    "No Listening Yet" : {
+
+    },
+    "No Narrators" : {
+
+    },
+    "No Series" : {
+
+    },
+    "No Unstarted Books" : {
+
+    },
+    "Not Started" : {
+
+    },
+    "Not downloaded" : {
+
+    },
+    "Not in iCloud" : {
+
+    },
+    "Note" : {
+
+    },
+    "Now playing: %@" : {
+
+    },
+    "Number" : {
+
+    },
+    "Number in This Order" : {
+
+    },
+    "OK" : {
+
+    },
+    "Ogg Vorbis files aren't supported yet." : {
+
+    },
+    "Only on this device: %@" : {
+
+    },
+    "Open In or AirDrop" : {
+
+    },
+    "Opens the player" : {
+
+    },
+    "Opus files aren't supported yet." : {
+
+    },
+    "Order Series" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Pause Audiobook" : {
+
+    },
+    "People" : {
+
+    },
+    "Pick the files, or the folder they're in, to put them back." : {
+
+    },
+    "Play" : {
+
+    },
+    "Play Audiobook" : {
+
+    },
+    "Play Book" : {
+
+    },
+    "Play a book and your listening shows up here." : {
+
+    },
+    "Play or Pause Audiobook" : {
+
+    },
+    "Playback" : {
+
+    },
+    "Playback Failed" : {
+
+    },
+    "Playback failed" : {
+
+    },
+    "Played" : {
+
+    },
+    "Playing" : {
+
+    },
+    "Plays a book from where you left it." : {
+
+    },
+    "Plays from this chapter" : {
+
+    },
+    "Plays the audiobook you were last listening to." : {
+
+    },
+    "Previous Chapter" : {
+
+    },
+    "Progress" : {
+
+    },
+    "Publisher" : {
+
+    },
+    "Range" : {
+
+    },
+    "Re-import Files" : {
+
+    },
+    "Reading files" : {
+
+    },
+    "Recently Added" : {
+
+    },
+    "Recently Played" : {
+
+    },
+    "Remove Download" : {
+
+    },
+    "Removing a download keeps the book, your place and bookmarks. Deleting a book removes all of them." : {
+
+    },
+    "Rename" : {
+
+    },
+    "Rename Collection" : {
+
+    },
+    "Reset Progress" : {
+
+    },
+    "Resume" : {
+
+    },
+    "Resume Audiobook" : {
+
+    },
+    "Save" : {
+
+    },
+    "Saving books" : {
+
+    },
+    "Search" : {
+
+    },
+    "Search Your Library" : {
+
+    },
+    "Select" : {
+
+    },
+    "Select All" : {
+
+    },
+    "Separate names with commas." : {
+
+    },
+    "Separate names with commas. Each book's other details stay as they are." : {
+
+    },
+    "Series" : {
+
+    },
+    "Series (empty removes it)" : {
+
+    },
+    "Set Sleep Timer" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Show" : {
+
+    },
+    "Show All" : {
+
+    },
+    "Show Bookmarks" : {
+
+    },
+    "Show as Grid" : {
+
+    },
+    "Show as List" : {
+
+    },
+    "Show less of the description" : {
+
+    },
+    "Show the whole description" : {
+
+    },
+    "Skip Back" : {
+
+    },
+    "Skip Forward" : {
+
+    },
+    "Skip back %lld seconds" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skip back %lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skip back %lld seconds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Skip forward %lld seconds" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skip forward %lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skip forward %lld seconds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sleep Timer" : {
+
+    },
+    "Sleep timer set for %lld minutes." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sleep timer set for %lld minute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sleep timer set for %lld minutes."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Slower" : {
+
+    },
+    "Smart Rewind" : {
+
+    },
+    "Some files are still missing. Pick files or a folder with the same file names." : {
+
+    },
+    "Sort" : {
+
+    },
+    "Sort and Filter" : {
+
+    },
+    "Speed" : {
+
+    },
+    "Split Off %lld Files" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Split Off %lld File"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Split Off %lld Files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Split into a New Book?" : {
+
+    },
+    "Start" : {
+
+    },
+    "Starts a sleep timer when you press play during these hours. Shake your phone to add time." : {
+
+    },
+    "Stats" : {
+
+    },
+    "Stop After" : {
+
+    },
+    "Stop after %lld minutes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stop after %lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stop after %lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Stop playback in ${minutes} minutes" : {
+
+    },
+    "Stops in %@" : {
+
+    },
+    "Storage" : {
+
+    },
+    "Supported Formats" : {
+
+    },
+    "Switches the scrubber to the chapter" : {
+
+    },
+    "Switches the scrubber to the whole book" : {
+
+    },
+    "Tap Import and pick audio files, a folder of tracks or a ZIP from iCloud Drive or On My iPhone." : {
+
+    },
+    "That book is no longer in your library." : {
+
+    },
+    "The archive is damaged or isn't a zip file." : {
+
+    },
+    "The file is damaged or isn't a supported audio format." : {
+
+    },
+    "The merged book keeps the chosen book's title, people and cover. The other books' files are added at the end." : {
+
+    },
+    "The selected files become a new book with the same details. Your place and bookmarks in them move too." : {
+
+    },
+    "These books' files had different album or artist tags, so they may be grouped wrong." : {
+
+    },
+    "These files had different album or artist tags, so they may not all belong to this book." : {
+
+    },
+    "This archive has files that would land outside it, so it wasn't opened." : {
+
+    },
+    "This book hasn't finished uploading to iCloud, so removing the download would lose it. Try again later." : {
+
+    },
+    "This deletes the audio, your place and bookmarks on all your devices." : {
+
+    },
+    "This import needs %@, but only %@ is free." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This import needs %1$@, but only %2$@ is free."
+          }
+        }
+      }
+    },
+    "This isn't an audio file Ear Reader can play." : {
+
+    },
+    "Time left in book" : {
+
+    },
+    "Time left in chapter" : {
+
+    },
+    "Title" : {
+
+    },
+    "Titles" : {
+
+    },
+    "Titles, authors, chapters" : {
+
+    },
+    "Until" : {
+
+    },
+    "Weekly" : {
+
+    },
+    "Windows Media Audio (WMA) files aren't supported." : {
+
+    },
+    "Year" : {
+
+    },
+    "Zip archives inside folders aren't opened. Import the zip on its own." : {
+
+    },
+    "iCloud couldn't take %lld of your books, so they stay on this device. Free up iCloud storage, then reopen Ear Reader to try again." : {
+
+    }
+  },
+  "version" : "1.0"
+}

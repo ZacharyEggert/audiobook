@@ -43,7 +43,7 @@ public enum ImportError: Error, Equatable, LocalizedError {
         switch self {
         case let .insufficientSpace(needed, available):
             let format = { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
-            return "This import needs \(format(needed)), but only \(format(available)) is free."
+            return String(localized: "This import needs \(format(needed)), but only \(format(available)) is free.")
         }
     }
 }
@@ -142,7 +142,7 @@ public actor LibraryImporter: ModelActor {
                 try Task.checkCancellation()
                 switch result {
                 case let .success(probe) where (probe.duration ?? 0) > 0: probes[path] = probe
-                case .success: summary.failures.append(ImportFailure(path: path, reason: "Couldn't tell how long this file is."))
+                case .success: summary.failures.append(ImportFailure(path: path, reason: Self.unknownDuration))
                 case let .failure(error): summary.failures.append(ImportFailure(path: path, reason: Self.reason(for: error)))
                 }
                 count += 1
@@ -295,10 +295,14 @@ public actor LibraryImporter: ModelActor {
         record.lay(out: book, in: modelContext)
     }
 
+    static var unknownDuration: String {
+        String(localized: "Couldn't tell how long this file is.")
+    }
+
     static func reason(for error: any Error) -> String {
         switch error {
         case let unsupported as UnsupportedFormat: unsupported.reason
-        case is ParseError: "The file is damaged or isn't a supported audio format."
+        case is ParseError: String(localized: "The file is damaged or isn't a supported audio format.")
         default: error.localizedDescription
         }
     }
@@ -316,9 +320,12 @@ private extension LibraryImporter {
             } else if let unsupported = UnsupportedFormat(pathExtension: ext) {
                 failures.append(ImportFailure(path: path, reason: unsupported.reason))
             } else if ext == "zip" {
-                failures.append(ImportFailure(path: path, reason: "Zip archives inside folders aren't opened. Import the zip on its own."))
+                failures.append(ImportFailure(
+                    path: path,
+                    reason: String(localized: "Zip archives inside folders aren't opened. Import the zip on its own."),
+                ))
             } else if pickedDirectly {
-                failures.append(ImportFailure(path: path, reason: "This isn't an audio file Ear Reader can play."))
+                failures.append(ImportFailure(path: path, reason: String(localized: "This isn't an audio file Ear Reader can play.")))
             }
         }
 

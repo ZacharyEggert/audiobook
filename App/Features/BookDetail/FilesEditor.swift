@@ -48,12 +48,12 @@ struct FilesEditor: View {
                         .disabled(order == Array(files.indices))
                 }
                 ToolbarItem(placement: .bottomBar) {
-                    Button("Split Off \(selection.count) \(selection.count == 1 ? "File" : "Files")") { isConfirmingSplit = true }
+                    Button("Split Off \(selection.count) Files") { isConfirmingSplit = true }
                         .disabled(selection.isEmpty || selection.count == files.count)
                 }
             }
             .confirmationDialog("Split into a New Book?", isPresented: $isConfirmingSplit, titleVisibility: .visible) {
-                Button("Split Off \(selection.count) \(selection.count == 1 ? "File" : "Files")") { run(split: true) }
+                Button("Split Off \(selection.count) Files") { run(split: true) }
             } message: {
                 Text("The selected files become a new book with the same details. Your place and bookmarks in them move too.")
             }

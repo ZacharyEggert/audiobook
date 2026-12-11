@@ -104,12 +104,12 @@ private extension SettingsScreen {
                 let report = try await health.scan()
                 var lines: [String] = []
                 if case let missing = report.missing.count, missing > 0 {
-                    lines.append("Books missing audio: \(missing). Open one to re-import its files.")
+                    lines.append(String(localized: "Books missing audio: \(missing). Open one to re-import its files."))
                 }
                 if case let updated = report.updatedBookIDs.count, updated > 0 {
-                    lines.append("Books updated from changed files: \(updated).")
+                    lines.append(String(localized: "Books updated from changed files: \(updated)."))
                 }
-                scanResult = lines.isEmpty ? "Everything is in order." : lines.joined(separator: "\n")
+                scanResult = lines.isEmpty ? String(localized: "Everything is in order.") : lines.joined(separator: "\n")
             } catch {
                 scanResult = error.localizedDescription
             }

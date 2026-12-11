@@ -7,7 +7,7 @@ import SwiftUI
 enum Collections {
     @discardableResult
     static func create(named name: String, in context: ModelContext) -> CollectionRecord {
-        let collection = CollectionRecord(name: clean(name) ?? "New Collection")
+        let collection = CollectionRecord(name: clean(name) ?? String(localized: "New Collection"))
         context.insert(collection)
         try? context.save() // ponytail: a failed save loses one edit; the user can redo it
         return collection
