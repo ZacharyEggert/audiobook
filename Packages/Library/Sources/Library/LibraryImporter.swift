@@ -63,6 +63,7 @@ public actor LibraryImporter: ModelActor {
     static let audioExtensions: Set = ["m4b", "m4a", "mp4", "aac", "mp3", "flac", "wav", "aif", "aiff", "aifc", "caf"]
     static let imageExtensions: Set = ["jpg", "jpeg", "png"]
     private static let batchSize = 20
+    private static let probeConcurrency = max(2, min(ProcessInfo.processInfo.activeProcessorCount, 8))
 
     public static var defaultRoot: URL {
         LibraryLocation.root
@@ -123,21 +124,31 @@ public actor LibraryImporter: ModelActor {
         let expanded = try unzip(items, into: unzipped, failures: &summary.failures)
         let audio = try copy(expanded, into: staging, movingFrom: unzipped, failures: &summary.failures, progress: progress)
 
-        // ponytail: probed one at a time; a TaskGroup if big imports read slowly
         var probes: [String: ProbeResult] = [:]
-        for (count, path) in audio.enumerated() {
-            try Task.checkCancellation()
-            do {
-                let probe = try await AudioProbe.probe(staging.appending(path: path))
-                if let duration = probe.duration, duration > 0 {
-                    probes[path] = probe
-                } else {
-                    summary.failures.append(ImportFailure(path: path, reason: "Couldn't tell how long this file is."))
+        try await withThrowingTaskGroup(of: (String, Result<ProbeResult, any Error>).self) { group in
+            // A few files at a time: enough to overlap reads, few enough to bound memory (PLAN §11 large libraries)
+            var pending = audio.makeIterator(), count = 0
+            func addNext() {
+                guard let path = pending.next() else { return }
+                let url = staging.appending(path: path)
+                group.addTask {
+                    do { return try await (path, .success(AudioProbe.probe(url))) } catch { return (path, .failure(error)) }
                 }
-            } catch {
-                summary.failures.append(ImportFailure(path: path, reason: Self.reason(for: error)))
             }
-            progress(ImportProgress(phase: .reading, completed: count + 1, total: audio.count))
+            for _ in 0 ..< Self.probeConcurrency {
+                addNext()
+            }
+            while let (path, result) = try await group.next() {
+                try Task.checkCancellation()
+                switch result {
+                case let .success(probe) where (probe.duration ?? 0) > 0: probes[path] = probe
+                case .success: summary.failures.append(ImportFailure(path: path, reason: "Couldn't tell how long this file is."))
+                case let .failure(error): summary.failures.append(ImportFailure(path: path, reason: Self.reason(for: error)))
+                }
+                count += 1
+                progress(ImportProgress(phase: .reading, completed: count, total: audio.count))
+                addNext()
+            }
         }
 
         let groups = BookGrouping.group(probes.map { path, probe in
@@ -272,28 +283,16 @@ public actor LibraryImporter: ModelActor {
         }
 
         let tags = group.files.map { probes[$0.path]! }
-        func tag<Value>(_ key: KeyPath<ProbeResult, Value?>) -> Value? {
-            tags.lazy.compactMap { $0[keyPath: key] }.first
-        }
-        let cover = CoverStore.saveCover(embedded: tag(\.cover), images: images, in: folder)
-        // One file's title falls back to its track title; a folder's to the folder name, not its first track
-        let title = (tags.count == 1 ? tag(\.title) : tag(\.album)) ?? group.name
-        let book = Book(id: id, title: title, files: files, chapters: Chapter.normalized(fileChapters))
+        let cover = CoverStore.saveCover(embedded: tags.lazy.compactMap(\.cover).first, images: images, in: folder)
+        let book = Book(id: id, title: group.name, files: files, chapters: Chapter.normalized(fileChapters))
 
         let record = BookRecord(
-            id: id, title: title, authors: tag(\.author).map { [$0] } ?? [], narrators: tag(\.narrator).map { [$0] } ?? [],
-            series: tag(\.series), seriesIndex: tag(\.seriesIndex), summary: tag(\.description), year: tag(\.year),
-            genre: tag(\.genre), publisher: tag(\.publisher), coverRef: cover.map { "\(id.uuidString)/\($0)" },
-            duration: book.duration, needsReview: group.needsReview,
+            id: id, title: group.name, coverRef: cover.map { "\(id.uuidString)/\($0)" }, duration: book.duration,
+            needsReview: group.needsReview,
         )
+        record.setTags(from: tags)
         modelContext.insert(record)
-        record.files = book.files.enumerated().map { index, file in
-            FileRecord(
-                index: index, relativePath: file.relativePath, duration: file.duration, globalOffset: file.globalOffset,
-                format: file.format,
-            )
-        }
-        record.chapters = book.chapters.map { ChapterRecord(index: $0.index, title: $0.title, start: $0.start, end: $0.end) }
+        record.lay(out: book, in: modelContext)
     }
 
     static func reason(for error: any Error) -> String {

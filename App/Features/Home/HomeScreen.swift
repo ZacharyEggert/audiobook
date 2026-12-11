@@ -164,6 +164,7 @@ private struct HomeRow: View {
     let container = try! LibraryStore.makeContainer(directory: nil) // swiftlint:disable:this force_try
     HomeScreen()
         .environment(ImportCoordinator(container: container))
+        .environment(LibraryHealth(container: container))
         .environment(PlayerController.preview())
         .modelContainer(container)
 }
