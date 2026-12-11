@@ -15,21 +15,24 @@ struct SpeedSheet: View {
                     .foregroundStyle(Theme.textPrimary)
                     .accessibilityHidden(true)
                 HStack(spacing: 16) {
-                    Button("Slower", systemImage: "minus") { nudge(-PlaybackSpeed.step) }
+                    nudgeButton("Slower", systemImage: "minus", by: -PlaybackSpeed.step)
                     Slider(value: $player.rate, in: PlaybackSpeed.range, step: PlaybackSpeed.step)
                         .accessibilityLabel("Speed")
                         .accessibilityValue("\(player.rate.formatted()) times")
-                    Button("Faster", systemImage: "plus") { nudge(PlaybackSpeed.step) }
+                    nudgeButton("Faster", systemImage: "plus", by: PlaybackSpeed.step)
                 }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.glass)
                 HStack {
                     ForEach(PlaybackSpeed.presets, id: \.self) { preset in
-                        if player.rate == preset {
-                            Button("\(preset.formatted())×") { player.rate = preset }.buttonStyle(.glassProminent)
-                        } else {
-                            Button("\(preset.formatted())×") { player.rate = preset }.buttonStyle(.glass)
+                        Group {
+                            if player.rate == preset {
+                                Button("\(preset.formatted())×") { player.rate = preset }.buttonStyle(.glassProminent)
+                            } else {
+                                Button("\(preset.formatted())×") { player.rate = preset }.buttonStyle(.glass)
+                            }
                         }
+                        .accessibilityLabel("\(preset.formatted()) times")
                     }
                 }
                 .monospacedDigit()
@@ -45,8 +48,13 @@ struct SpeedSheet: View {
         .presentationDetents([.height(320)])
     }
 
-    private func nudge(_ delta: Float) {
-        player.rate += delta
+    /// A 44 pt hit area around the symbol: the glass style alone sizes it to the glyph.
+    private func nudgeButton(_ title: LocalizedStringKey, systemImage: String, by delta: Float) -> some View {
+        Button {
+            player.rate += delta
+        } label: {
+            Label(title, systemImage: systemImage).frame(width: 44, height: 44)
+        }
     }
 }
 

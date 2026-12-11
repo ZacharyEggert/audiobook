@@ -77,7 +77,7 @@ import XCTest
         launch()
         openPlayer()
         app.buttons["Speed"].tap()
-        app.buttons["1.5×"].tap()
+        app.buttons["1.5 times"].tap()
         app.buttons["Done"].tap()
         XCTAssertEqual(app.buttons["Speed"].value as? String, "1.5 times")
     }
